@@ -466,6 +466,7 @@
         }
 
         main {
+            position: relative;
             max-width: 1020px;
             margin: 0 auto;
             padding: 40px 20px;
@@ -593,6 +594,141 @@
         .md li { margin: .25em 0; }
         .md > :first-child { margin-top: 0; }
         .md > :last-child { margin-bottom: 0; }
+
+
+        /* ---------- Нить рода: один знак на весь сайт ----------
+           На главной нить связывает имена. На внутренних страницах
+           её продолжение тянется по левому полю и прорастает,
+           пока человек читает. Украшение: от скринридера скрыто. */
+        .qx-thread {
+            position: absolute;
+            left: -26px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .qx-thread i {
+            position: absolute;
+            inset: 0;
+            display: block;
+            transform-origin: top;
+            background: linear-gradient(180deg,
+                transparent 0,
+                var(--gold-dim) 7%,
+                var(--gold) 46%,
+                var(--gold-dim) 88%,
+                transparent 100%);
+            opacity: .5;
+        }
+        .qx-thread b {
+            position: absolute;
+            left: 50%;
+            width: 7px; height: 7px;
+            margin-left: -3.5px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 10px 2px var(--glow);
+            top: 0;
+            opacity: 0;
+        }
+        /* Прорастание: нить тянется ровно настолько, насколько прокручена страница */
+        @supports (animation-timeline: scroll()) {
+            @media (prefers-reduced-motion: no-preference) {
+                html:not([data-a11y-motion="off"]) .qx-thread i {
+                    scale: 1 0;
+                    animation: qx-grow linear both;
+                    animation-timeline: scroll();
+                }
+                html:not([data-a11y-motion="off"]) .qx-thread b {
+                    opacity: 1;
+                    animation: qx-bead linear both;
+                    animation-timeline: scroll();
+                }
+            }
+        }
+        @keyframes qx-grow { to { scale: 1 1; } }
+        @keyframes qx-bead { to { top: 100%; } }
+        @media (max-width: 1100px) { .qx-thread { display: none; } }
+
+
+        /* ---------- «Передать память» ---------- */
+        .mem {
+            margin: clamp(48px, 8vw, 110px) 0 clamp(16px, 3vw, 40px);
+            padding-top: clamp(28px, 4vw, 48px);
+            border-top: 1px solid var(--border);
+        }
+        .mem-h {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+            color: var(--text);
+            margin: 0 0 .5em;
+        }
+        .mem-lead { color: var(--muted); max-width: 62ch; line-height: 1.7; margin-bottom: 1.8em; }
+        .mem-list { display: grid; gap: 10px; }
+        .mem-i { border: 1px solid var(--border); background: var(--surface); }
+        .mem-i[open] { border-color: var(--gold-dim); }
+        .mem-i summary {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            cursor: pointer;
+            min-height: 44px;
+            color: var(--text);
+            font-size: clamp(1rem, 1.6vw, 1.15rem);
+            list-style: none;
+        }
+        .mem-i summary::-webkit-details-marker { display: none; }
+        .mem-i summary::after {
+            content: "+";
+            margin-left: auto;
+            color: var(--gold);
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+        .mem-i[open] summary::after { content: "\2212"; }
+        .mem-i summary:hover, .mem-i summary:focus-visible { color: var(--gold-bright); }
+        .mem-n {
+            flex: none;
+            width: 30px; height: 30px;
+            display: grid; place-items: center;
+            border: 1px solid var(--gold-dim);
+            border-radius: 50%;
+            color: var(--gold);
+            font-size: .9rem;
+        }
+        .mem-i[open] .mem-n { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+        .mem-b {
+            padding: 0 20px 20px 66px;
+            color: var(--muted);
+            max-width: 68ch;
+            line-height: 1.7;
+        }
+        .mem-call {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+            padding: 14px 26px;
+            min-height: 44px;
+            border-radius: 10px;
+            background: var(--gold);
+            color: var(--ink);
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 180ms var(--ease);
+        }
+        .mem-call svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+        .mem-call:hover, .mem-call:focus-visible { background: var(--gold-bright); }
+        @media (max-width: 640px) {
+            .mem-b { padding-left: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html:not([data-a11y-motion="on"]) .mem-call { transition: none; }
+        }
 
         .exhibit {
             background: var(--card);
@@ -961,6 +1097,83 @@
             color: var(--text);
             white-space: pre-line;
         }
+        /* Портретный экран: один человек — один полноценный материал,
+           а не маленькая карточка в пустом каталоге. */
+        .prs-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+            gap: clamp(24px, 4vw, 56px);
+            align-items: center;
+            min-height: 600px;
+            margin: 0 0 clamp(40px, 7vw, 88px);
+        }
+        .prs-pic {
+            position: relative;
+            align-self: stretch;
+            min-height: 420px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .prs-pic img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .prs-pic .noface {
+            position: absolute; inset: 0;
+            display: grid; place-items: center;
+            color: var(--gold-dim);
+        }
+        .prs-pic .noface svg { width: 96px; height: 96px; stroke: currentColor; fill: none; stroke-width: 1.2; }
+        /* Рамка собирается по краям — само изображение не двигается */
+        .prs-pic::before, .prs-pic::after {
+            content: "";
+            position: absolute;
+            pointer-events: none;
+            border: 1.5px solid var(--gold);
+        }
+        .prs-pic::before { inset: 14px; border-right: 0; border-bottom: 0; }
+        .prs-pic::after  { inset: 14px; border-left: 0; border-top: 0; }
+        .prs-name {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(2.4rem, 5.4vw, 4.6rem);
+            line-height: 1.02;
+            color: var(--text);
+            margin: 0 0 .35em;
+        }
+        .prs-years {
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            color: var(--gold);
+            letter-spacing: .04em;
+            margin-bottom: 1.1em;
+        }
+        .prs-text {
+            max-width: 56ch;
+            color: var(--muted);
+            white-space: pre-line;
+            line-height: 1.7;
+        }
+        .prs-rest {
+            margin-top: clamp(32px, 5vw, 64px);
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        @media (max-width: 860px) {
+            .prs-hero { grid-template-columns: 1fr; min-height: 0; gap: 22px; }
+            .prs-pic { min-height: 320px; }
+        }
+        /* Появление рамки — только при разрешённом движении */
+        @media (prefers-reduced-motion: no-preference) {
+            html:not([data-a11y-motion="off"]) .prs-pic::before,
+            html:not([data-a11y-motion="off"]) .prs-pic::after {
+                clip-path: inset(0 0 100% 0);
+                animation: prs-frame 450ms var(--ease) 120ms forwards;
+            }
+            html:not([data-a11y-motion="off"]) .prs-pic::after { animation-delay: 220ms; }
+        }
+        @keyframes prs-frame { to { clip-path: inset(0 0 0 0); } }
+
         @media (max-width: 640px) {
             .person-card { flex-direction: column; }
             .person-card .ph { width: 100%; height: 260px; }
@@ -1030,27 +1243,31 @@
     <div id="menuOverlay" onclick="toggleMenu()"></div>
 
     <main id="main" tabindex="-1">
+        <span class="qx-thread" aria-hidden="true"><i></i><b></b></span>
         
     <h1>Личности рода</h1>
     <div class="ornament">❖</div>
 
     
-        <article class="person-card exhibit reveal">
-            <div class="ph">
+    
+        <article class="prs-hero">
+            <div class="prs-pic">
                 
-                    <img src="/media/tulgalar/ChatGPT_Image_1_%D0%B8%D1%8E%D0%BB._2026_%D0%B3._19_45_36.png" alt="Бердіқожа батыр">
+                    <img src="/media/tulgalar/ChatGPT_Image_1_%D0%B8%D1%8E%D0%BB._2026_%D0%B3._19_45_36.png" alt="Бердіқожа батыр" loading="eager">
                 
             </div>
             <div>
-                <h2>Бердіқожа батыр</h2>
-                <div class="years">1708–1786</div>
-                <p>**Бердикожа батыр**
+                <h2 class="prs-name">Бердіқожа батыр</h2>
+                <div class="prs-years">1708–1786</div>
+                <div class="prs-text">**Бердикожа батыр**
 
 Бердикожа батыр — выдающийся полководец и государственный деятель, происходивший из рода Шанышкылы. Всю свою жизнь он посвятил защите родной земли от врагов. Участвовал в Булантинской и Анракайской битвах против джунгар, а в 1756 году в составе войска Абылай-хана сражался против китайских войск, вторгшихся на территорию Казахстана. В 1771 году участвовал в борьбе против волжских калмыков, проходивших через Сарыарку.
 
-Батыр погиб в январе 1786 года во время похода против кыргызов. Его с большими почестями похоронили возле караванного пути. В 2011 году экспедиция Института археологии имени А. Х. Маргулана точно установила место захоронения батыра.</p>
+Батыр погиб в январе 1786 года во время похода против кыргызов. Его с большими почестями похоронили возле караванного пути. В 2011 году экспедиция Института археологии имени А. Х. Маргулана точно установила место захоронения батыра.</div>
             </div>
         </article>
+        
+    
     
 
     </main>

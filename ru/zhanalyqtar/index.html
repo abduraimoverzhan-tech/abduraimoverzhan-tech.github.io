@@ -466,6 +466,7 @@
         }
 
         main {
+            position: relative;
             max-width: 1020px;
             margin: 0 auto;
             padding: 40px 20px;
@@ -593,6 +594,141 @@
         .md li { margin: .25em 0; }
         .md > :first-child { margin-top: 0; }
         .md > :last-child { margin-bottom: 0; }
+
+
+        /* ---------- Нить рода: один знак на весь сайт ----------
+           На главной нить связывает имена. На внутренних страницах
+           её продолжение тянется по левому полю и прорастает,
+           пока человек читает. Украшение: от скринридера скрыто. */
+        .qx-thread {
+            position: absolute;
+            left: -26px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .qx-thread i {
+            position: absolute;
+            inset: 0;
+            display: block;
+            transform-origin: top;
+            background: linear-gradient(180deg,
+                transparent 0,
+                var(--gold-dim) 7%,
+                var(--gold) 46%,
+                var(--gold-dim) 88%,
+                transparent 100%);
+            opacity: .5;
+        }
+        .qx-thread b {
+            position: absolute;
+            left: 50%;
+            width: 7px; height: 7px;
+            margin-left: -3.5px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 10px 2px var(--glow);
+            top: 0;
+            opacity: 0;
+        }
+        /* Прорастание: нить тянется ровно настолько, насколько прокручена страница */
+        @supports (animation-timeline: scroll()) {
+            @media (prefers-reduced-motion: no-preference) {
+                html:not([data-a11y-motion="off"]) .qx-thread i {
+                    scale: 1 0;
+                    animation: qx-grow linear both;
+                    animation-timeline: scroll();
+                }
+                html:not([data-a11y-motion="off"]) .qx-thread b {
+                    opacity: 1;
+                    animation: qx-bead linear both;
+                    animation-timeline: scroll();
+                }
+            }
+        }
+        @keyframes qx-grow { to { scale: 1 1; } }
+        @keyframes qx-bead { to { top: 100%; } }
+        @media (max-width: 1100px) { .qx-thread { display: none; } }
+
+
+        /* ---------- «Передать память» ---------- */
+        .mem {
+            margin: clamp(48px, 8vw, 110px) 0 clamp(16px, 3vw, 40px);
+            padding-top: clamp(28px, 4vw, 48px);
+            border-top: 1px solid var(--border);
+        }
+        .mem-h {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+            color: var(--text);
+            margin: 0 0 .5em;
+        }
+        .mem-lead { color: var(--muted); max-width: 62ch; line-height: 1.7; margin-bottom: 1.8em; }
+        .mem-list { display: grid; gap: 10px; }
+        .mem-i { border: 1px solid var(--border); background: var(--surface); }
+        .mem-i[open] { border-color: var(--gold-dim); }
+        .mem-i summary {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            cursor: pointer;
+            min-height: 44px;
+            color: var(--text);
+            font-size: clamp(1rem, 1.6vw, 1.15rem);
+            list-style: none;
+        }
+        .mem-i summary::-webkit-details-marker { display: none; }
+        .mem-i summary::after {
+            content: "+";
+            margin-left: auto;
+            color: var(--gold);
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+        .mem-i[open] summary::after { content: "\2212"; }
+        .mem-i summary:hover, .mem-i summary:focus-visible { color: var(--gold-bright); }
+        .mem-n {
+            flex: none;
+            width: 30px; height: 30px;
+            display: grid; place-items: center;
+            border: 1px solid var(--gold-dim);
+            border-radius: 50%;
+            color: var(--gold);
+            font-size: .9rem;
+        }
+        .mem-i[open] .mem-n { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+        .mem-b {
+            padding: 0 20px 20px 66px;
+            color: var(--muted);
+            max-width: 68ch;
+            line-height: 1.7;
+        }
+        .mem-call {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+            padding: 14px 26px;
+            min-height: 44px;
+            border-radius: 10px;
+            background: var(--gold);
+            color: var(--ink);
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 180ms var(--ease);
+        }
+        .mem-call svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+        .mem-call:hover, .mem-call:focus-visible { background: var(--gold-bright); }
+        @media (max-width: 640px) {
+            .mem-b { padding-left: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html:not([data-a11y-motion="on"]) .mem-call { transition: none; }
+        }
 
         .exhibit {
             background: var(--card);
@@ -1019,6 +1155,7 @@
     <div id="menuOverlay" onclick="toggleMenu()"></div>
 
     <main id="main" tabindex="-1">
+        <span class="qx-thread" aria-hidden="true"><i></i><b></b></span>
         
     <h1>Новости</h1>
     <div class="ornament">❖</div>
