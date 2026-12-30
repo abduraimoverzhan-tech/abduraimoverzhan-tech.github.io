@@ -1161,6 +1161,85 @@
         .sh-path b { color: var(--gold-bright); border: 0; }
         .sh-path .sep { color: var(--muted); padding: 0 6px; }
 
+
+        /* ---------- Древо на всю ширину: слева ветви, справа путь ---------- */
+        .sh-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: clamp(24px, 3vw, 56px);
+            align-items: start;
+            margin-top: 28px;
+        }
+        .sh-side { position: sticky; top: 96px; display: grid; gap: 16px; }
+        .sh-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+        .sh-panel .ttl { color: var(--gold); font-size: .78rem; letter-spacing: .1em; margin-bottom: 12px; }
+        .sh-field input { width: 100%; }
+        .sh-hint { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+        /* Поле ветвей */
+        .sh-field-area {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: clamp(16px, 2vw, 30px) clamp(12px, 1.6vw, 26px);
+        }
+
+        /* Имя — плашка, а не строка списка */
+        a.nm {
+            display: inline-block;
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            line-height: 1.25;
+        }
+        .leaf a.nm { background: transparent; }
+        a.nm:hover, a.nm:focus-visible {
+            border-color: var(--gold);
+            border-bottom-color: var(--gold);
+            color: var(--gold-bright);
+        }
+        /* Корень и первые колена — крупнее */
+        ul.tree > li > details > summary > a.nm {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(1.15rem, 2vw, 1.6rem);
+            padding: 11px 20px;
+            border-color: var(--gold-dim);
+        }
+        ul.tree > li > details > ul > li > details > summary > a.nm { font-size: 1.05rem; }
+
+        /* Ветви: вертикаль у списка и локоть к каждому имени */
+        ul.tree ul { border-left: 1px solid var(--border); padding-left: 30px; }
+        ul.tree li { position: relative; margin: 6px 0; }
+        ul.tree ul > li::before {
+            content: "";
+            position: absolute;
+            left: -30px;
+            top: 21px;
+            width: 22px;
+            height: 1px;
+            background: var(--border);
+        }
+        ul.tree ul > li.on::before { background: var(--gold); height: 2px; }
+        .leaf { padding: 0; }
+
+        li.on > details > summary > a.nm,
+        li.on > .leaf > a.nm { border-color: var(--gold); }
+        li.here > details > summary > a.nm,
+        li.here > .leaf > a.nm { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+
+        @media (max-width: 1000px) {
+            .sh-grid { grid-template-columns: 1fr; }
+            .sh-side { position: static; }
+        }
+
         ul.tree, ul.tree ul { list-style: none; padding-left: 24px; }
         ul.tree ul { border-left: 1px solid var(--border); }
         ul.tree { padding-left: 0; }
@@ -1304,22 +1383,11 @@
         
     </p>
 
-    <div class="sh-tools" id="shTools" hidden>
-        <div class="sh-field">
-            <label for="shFind">Найти имя</label>
-            <input id="shFind" type="search" autocomplete="off"
-                   placeholder="например, Ерназар">
-            <button type="button" class="sh-clear" id="shClear"
-                    aria-label="Очистить">×</button>
-        </div>
-        <p class="sh-count" id="shCount" aria-live="polite"></p>
-    </div>
-
-    <p class="sh-path" id="shPath" hidden></p>
-
-    <ul class="tree" id="shTree">
-        
-            <li id="p1" data-name="Шанышқылы (Ерназар)">
+    <div class="sh-grid">
+      <div class="sh-field-area">
+        <ul class="tree" id="shTree">
+            
+                <li id="p1" data-name="Шанышқылы (Ерназар)">
     
         <details open>
             <summary><a class="nm" href="#p1">Шанышқылы (Ерназар)</a></summary>
@@ -1849,8 +1917,30 @@
     
 </li>
 
-        
-    </ul>
+            
+        </ul>
+      </div>
+
+      <aside class="sh-side">
+        <div class="sh-tools sh-panel" id="shTools" hidden>
+        <div class="sh-field">
+            <label for="shFind">Найти имя</label>
+            <input id="shFind" type="search" autocomplete="off"
+                   placeholder="например, Ерназар">
+            <button type="button" class="sh-clear" id="shClear"
+                    aria-label="Очистить">×</button>
+        </div>
+        <p class="sh-count" id="shCount" aria-live="polite"></p>
+        </div>
+
+        <p class="sh-path sh-panel" id="shPath" hidden></p>
+
+        <div class="sh-panel">
+            <div class="ttl">КАК ПОЛЬЗОВАТЬСЯ</div>
+            <p class="sh-hint">Нажмите на имя — загорится путь от Ерназара. Адрес в строке браузера меняется: его можно переслать родне, и человек откроется сразу.</p>
+        </div>
+      </aside>
+    </div>
 
     
 <section class="mem" id="mem">
