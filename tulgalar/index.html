@@ -483,6 +483,83 @@
             letter-spacing: 1px;
         }
 
+
+        /* ================= Креативный слой (qx-creative) ================= */
+
+        /* 1. Переход между страницами — страницы перетекают, а не моргают */
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition { navigation: auto; }
+            ::view-transition-old(root) { animation: vt-out 220ms ease-in both; }
+            ::view-transition-new(root) { animation: vt-in 320ms var(--ease) both; }
+            @keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+            @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+            header { view-transition-name: qx-header; }
+        }
+
+        /* 2. Карточки в сетке появляются волной, а не все разом */
+        .reveal:nth-child(2) { transition-delay: 70ms; }
+        .reveal:nth-child(3) { transition-delay: 140ms; }
+        .reveal:nth-child(4) { transition-delay: 210ms; }
+        .reveal:nth-child(5) { transition-delay: 280ms; }
+        .reveal:nth-child(6) { transition-delay: 350ms; }
+        .reveal:nth-child(n + 7) { transition-delay: 420ms; }
+
+        /* 3. Орнамент прочерчивается, когда до него дошли */
+        .ornament { font-size: 0; }
+        .ornament svg { width: 22px; height: 22px; display: block; overflow: visible; }
+        .ornament svg path {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 1.4;
+            stroke-dasharray: 64;
+            stroke-dashoffset: 64;
+        }
+        .ornament::before, .ornament::after {
+            transform: scaleX(0);
+            transition: transform 600ms var(--ease);
+        }
+        .ornament::before { transform-origin: right center; }
+        .ornament::after { transform-origin: left center; }
+        .ornament.visible::before, .ornament.visible::after { transform: scaleX(1); }
+        .ornament.visible svg path { animation: orn-draw 700ms var(--ease) 120ms forwards; }
+        @keyframes orn-draw { to { stroke-dashoffset: 0; } }
+
+        /* 4. Кнопка слегка тянется к курсору */
+        .magnet { transition: transform 220ms var(--ease); }
+
+        /* 5. Заголовок проявляется по словам */
+        .wordy > span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: word-up 620ms var(--ease) forwards;
+        }
+        @keyframes word-up { to { opacity: 1; transform: none; } }
+
+        /* 6. Ссылки подчёркиваются ростом линии, а не сменой цвета */
+        .main a:not(.btn):not(.nm):not(.magnet):not(.exhibit) {
+            background-image: linear-gradient(var(--gold), var(--gold));
+            background-size: 0% 1px;
+            background-repeat: no-repeat;
+            background-position: left 100%;
+            transition: background-size 220ms var(--ease);
+        }
+        .main a:not(.btn):not(.nm):not(.magnet):not(.exhibit):hover,
+        .main a:not(.btn):not(.nm):not(.magnet):not(.exhibit):focus-visible {
+            background-size: 100% 1px;
+        }
+
+        html[data-a11y-motion="off"] .ornament::before,
+        html[data-a11y-motion="off"] .ornament::after { transform: scaleX(1) !important; }
+        html[data-a11y-motion="off"] .ornament svg path { stroke-dashoffset: 0 !important; }
+        html[data-a11y-motion="off"] .wordy > span { opacity: 1 !important; transform: none !important; }
+        @media (prefers-reduced-motion: reduce) {
+            html:not([data-a11y-motion="on"]) .ornament::before,
+            html:not([data-a11y-motion="on"]) .ornament::after { transform: scaleX(1); }
+            html:not([data-a11y-motion="on"]) .ornament svg path { stroke-dashoffset: 0; }
+            html:not([data-a11y-motion="on"]) .wordy > span { opacity: 1; transform: none; animation: none; }
+        }
+
         .ornament {
             display: flex;
             align-items: center;
@@ -1035,6 +1112,65 @@
             document.getElementById('langPill').classList.remove('open');
             moreMenu.classList.remove('open');
         });
+
+
+        // ---------- Креативный слой ----------
+        (function () {
+            function тихо() {
+                var m = document.documentElement.dataset.a11yMotion;
+                return m === 'off' || (m !== 'on' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            }
+
+            // орнамент: рисуется при появлении
+            var орнаменты = document.querySelectorAll('.ornament');
+            if (орнаменты.length) {
+                орнаменты.forEach(function (el) {
+                    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+                        '<path d="M12 2 L22 12 L12 22 L2 12 Z M12 7 L17 12 L12 17 L7 12 Z"/></svg>';
+                });
+                var ioO = new IntersectionObserver(function (es) {
+                    es.forEach(function (en) {
+                        if (en.isIntersecting) { en.target.classList.add('visible'); ioO.unobserve(en.target); }
+                    });
+                }, {threshold: 0.6});
+                орнаменты.forEach(function (el) { ioO.observe(el); });
+            }
+
+            // заголовок первого экрана — по словам
+            var h = document.querySelector('.tas h1');
+            if (h) {
+                /* Имя рода — одно слово, поэтому проявляем по буквам.
+                   Само движение включает и выключает CSS. */
+                var слова = h.textContent.trim().split(/\s+/);
+                var куски = слова.length > 1 ? слова : слова[0].split('');
+                var пробел = слова.length > 1;
+                h.textContent = '';
+                h.classList.add('wordy');
+                куски.forEach(function (w, i) {
+                    var sp = document.createElement('span');
+                    sp.textContent = w;
+                    sp.style.animationDelay = (i * (пробел ? 90 : 45)) + 'ms';
+                    h.appendChild(sp);
+                    if (пробел && i < куски.length - 1) { h.appendChild(document.createTextNode(' ')); }
+                });
+            }
+
+            // кнопки тянутся к курсору — не больше 4 px
+            if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                document.querySelectorAll('.tas-go, .donate-btn, .btn-read, .btn-dl').forEach(function (кн) {
+                    кн.classList.add('magnet');
+                    кн.addEventListener('pointermove', function (e) {
+                        if (тихо()) { return; }
+                        var r = кн.getBoundingClientRect();
+                        кн.style.transform = 'translate(' +
+                            ((e.clientX - r.left - r.width / 2) / r.width * 8).toFixed(1) + 'px,' +
+                            ((e.clientY - r.top - r.height / 2) / r.height * 8).toFixed(1) + 'px)';
+                    });
+                    кн.addEventListener('pointerleave', function () { кн.style.transform = ''; });
+                });
+            }
+        })();
 
         // ---------- Появление блоков ----------
         const io = new IntersectionObserver((entries) => {
