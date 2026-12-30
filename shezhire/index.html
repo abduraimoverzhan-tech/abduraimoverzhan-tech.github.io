@@ -82,9 +82,29 @@
             line-height: 1.08;
             letter-spacing: -0.015em;
         }
-        h1 { font-size: clamp(2.2rem, 7vw, 5.5rem); }
+        h1 { font-size: clamp(3rem, 7.5vw, 8rem); line-height: .98; letter-spacing: -.035em; }
         h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
         h3 { font-size: 1.25rem; font-weight: 600; }
+
+        /* Заголовок сцены — крупнее обычного подзаголовка статьи.
+           Ставится классом, а не на все h2, иначе статья станет плакатом. */
+        .scene-title {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(2.25rem, 5vw, 5.5rem);
+            line-height: 1.02;
+            letter-spacing: -.03em;
+            text-wrap: balance;
+        }
+        .display-number {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(5rem, 13vw, 14rem);
+            line-height: .9;
+            letter-spacing: -.045em;
+            font-variant-numeric: lining-nums;
+            color: var(--gold);
+        }
         /* Поверхности браузера — из палитры, а не по умолчанию. */
         ::selection { background: var(--gold); color: var(--ink); }
         html { scrollbar-color: var(--gold-dim) var(--surface); }
@@ -744,6 +764,20 @@
             padding-inline: max(16px, calc((100vw - var(--col)) / 2 + clamp(16px, 2vw, 32px)));
         }
         .bleed--dark { background: #07070A; }
+        /* Полоса остаётся тёмной и в светлой теме, поэтому её текст
+           должен брать тёмные токены, иначе серое по чёрному. */
+        body.light .bleed--dark {
+            --text: #F6F3EA;
+            --muted: #C2BEB2;
+            --peck: #C2BEB2;
+            --line: #C2BEB2;
+            --border: #6E6A60;
+            --gold: #E7C66B;
+            --gold-bright: #F2DCA0;
+            --gold-dim: #C7B585;
+            --ink: #0A0A0C;
+            color: #F6F3EA;
+        }
         .bleed--lift { background: var(--surface); }
 
         .exhibit {
@@ -1180,6 +1214,39 @@
         .sh-panel .ttl { color: var(--gold); font-size: .78rem; letter-spacing: .1em; margin-bottom: 12px; }
         .sh-field input { width: 100%; }
         .sh-hint { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+
+        /* Выбран человек — остальное древо отступает, путь остаётся светлым.
+           Гаснет только цвет: ни одно имя не исчезает и остаётся кликабельным. */
+        #shTree.has-sel li:not(.on) > details > summary > a.nm,
+        #shTree.has-sel li:not(.on) > .leaf > a.nm {
+            opacity: .32;
+            transition: opacity 260ms var(--ease, cubic-bezier(.16,1,.3,1)) var(--d, 0ms);
+        }
+        #shTree.has-sel li:not(.on) > details > summary > a.nm:hover,
+        #shTree.has-sel li:not(.on) > details > summary > a.nm:focus-visible,
+        #shTree.has-sel li:not(.on) > .leaf > a.nm:hover,
+        #shTree.has-sel li:not(.on) > .leaf > a.nm:focus-visible { opacity: 1; }
+        #shTree.has-sel li.on > details > ul { border-left-color: var(--gold); }
+
+        .sh-share {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 10px 16px;
+            min-height: 44px;
+            border: 1px solid var(--gold);
+            border-radius: 10px;
+            background: none;
+            color: var(--gold-bright);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 180ms var(--ease, cubic-bezier(.16,1,.3,1)), color 180ms;
+        }
+        .sh-share:hover, .sh-share:focus-visible { background: var(--gold); color: var(--ink); }
+        .sh-share[data-done] { border-color: var(--violet); color: var(--violet); }
 
         /* Поле ветвей */
         .sh-field-area {
@@ -2414,10 +2481,10 @@
     var count = document.getElementById('shCount');
     var path = document.getElementById('shPath');
     var СЛОВА = {
-        ru: {нет: 'Имя не найдено. Проверьте написание.', всего: 'Совпадений: ', путь: 'Путь от предка'},
-        en: {нет: 'No such name. Check the spelling.', всего: 'Matches: ', путь: 'Path from the ancestor'},
-        uz: {нет: 'Ism topilmadi. Yozilishini tekshiring.', всего: 'Mosliklar: ', путь: 'Ajdoddan yoʻl'},
-        kk: {нет: 'Есім табылмады. Жазылуын тексеріңіз.', всего: 'Сәйкестік: ', путь: 'Атадан тараған жол'}
+        ru: {нет: 'Имя не найдено. Проверьте написание.', всего: 'Совпадений: ', путь: 'Путь от предка', поделиться: 'Поделиться этим путём', скопировано: 'Ссылка скопирована'},
+        en: {нет: 'No such name. Check the spelling.', всего: 'Matches: ', путь: 'Path from the ancestor', поделиться: 'Share this path', скопировано: 'Link copied'},
+        uz: {нет: 'Ism topilmadi. Yozilishini tekshiring.', всего: 'Mosliklar: ', путь: 'Ajdoddan yoʻl', поделиться: 'Bu yoʻlni ulashish', скопировано: 'Havola nusxalandi'},
+        kk: {нет: 'Есім табылмады. Жазылуын тексеріңіз.', всего: 'Сәйкестік: ', путь: 'Атадан тараған жол', поделиться: 'Осы жолды бөлісу', скопировано: 'Сілтеме көшірілді'}
     };
     var т = СЛОВА[document.documentElement.lang] || СЛОВА.kk;
 
@@ -2433,7 +2500,9 @@
             el.classList.remove('on', 'here');
         });
         path.hidden = true;
+        tree.classList.remove('has-sel');
         if (!li) { return; }
+        tree.classList.add('has-sel');
         tree.querySelectorAll('li[style]').forEach(function (el) { el.style.removeProperty('--d'); });
         var цепь = [], узел = li;
         while (узел && узел !== tree) {
@@ -2467,6 +2536,35 @@
             if (el === li) { a.innerHTML = '<b>' + el.dataset.name + '</b>'; }
             path.appendChild(a);
         });
+
+        // Ссылка на этот самый путь — то, ради чего её шлют родне.
+        var кн = document.createElement('button');
+        кн.type = 'button';
+        кн.className = 'sh-share';
+        кн.textContent = т.поделиться;
+        кн.addEventListener('click', function () {
+            var адрес = location.origin + location.pathname + '#' + li.id;
+            var готово = function () {
+                кн.textContent = т.скопировано;
+                кн.dataset.done = '1';
+                setTimeout(function () {
+                    кн.textContent = т.поделиться;
+                    delete кн.dataset.done;
+                }, 2200);
+            };
+            if (navigator.share) {
+                navigator.share({ title: li.dataset.name, url: адрес }).catch(function () {});
+                return;
+            }
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(адрес).then(готово, function () { prompt(т.поделиться, адрес); });
+            } else {
+                prompt(т.поделиться, адрес);
+            }
+        });
+        path.appendChild(document.createElement('br'));
+        path.appendChild(кн);
+
         path.hidden = false;
         if (вести) {
             var глушь = document.documentElement.dataset.a11yMotion === 'off' ||

@@ -82,9 +82,29 @@
             line-height: 1.08;
             letter-spacing: -0.015em;
         }
-        h1 { font-size: clamp(2.2rem, 7vw, 5.5rem); }
+        h1 { font-size: clamp(3rem, 7.5vw, 8rem); line-height: .98; letter-spacing: -.035em; }
         h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
         h3 { font-size: 1.25rem; font-weight: 600; }
+
+        /* Заголовок сцены — крупнее обычного подзаголовка статьи.
+           Ставится классом, а не на все h2, иначе статья станет плакатом. */
+        .scene-title {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(2.25rem, 5vw, 5.5rem);
+            line-height: 1.02;
+            letter-spacing: -.03em;
+            text-wrap: balance;
+        }
+        .display-number {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(5rem, 13vw, 14rem);
+            line-height: .9;
+            letter-spacing: -.045em;
+            font-variant-numeric: lining-nums;
+            color: var(--gold);
+        }
         /* Поверхности браузера — из палитры, а не по умолчанию. */
         ::selection { background: var(--gold); color: var(--ink); }
         html { scrollbar-color: var(--gold-dim) var(--surface); }
@@ -744,6 +764,20 @@
             padding-inline: max(16px, calc((100vw - var(--col)) / 2 + clamp(16px, 2vw, 32px)));
         }
         .bleed--dark { background: #07070A; }
+        /* Полоса остаётся тёмной и в светлой теме, поэтому её текст
+           должен брать тёмные токены, иначе серое по чёрному. */
+        body.light .bleed--dark {
+            --text: #F6F3EA;
+            --muted: #C2BEB2;
+            --peck: #C2BEB2;
+            --line: #C2BEB2;
+            --border: #6E6A60;
+            --gold: #E7C66B;
+            --gold-bright: #F2DCA0;
+            --gold-dim: #C7B585;
+            --ink: #0A0A0C;
+            color: #F6F3EA;
+        }
         .bleed--lift { background: var(--surface); }
 
         .exhibit {

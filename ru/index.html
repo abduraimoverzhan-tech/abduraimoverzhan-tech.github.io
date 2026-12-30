@@ -82,9 +82,29 @@
             line-height: 1.08;
             letter-spacing: -0.015em;
         }
-        h1 { font-size: clamp(2.2rem, 7vw, 5.5rem); }
+        h1 { font-size: clamp(3rem, 7.5vw, 8rem); line-height: .98; letter-spacing: -.035em; }
         h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
         h3 { font-size: 1.25rem; font-weight: 600; }
+
+        /* Заголовок сцены — крупнее обычного подзаголовка статьи.
+           Ставится классом, а не на все h2, иначе статья станет плакатом. */
+        .scene-title {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(2.25rem, 5vw, 5.5rem);
+            line-height: 1.02;
+            letter-spacing: -.03em;
+            text-wrap: balance;
+        }
+        .display-number {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(5rem, 13vw, 14rem);
+            line-height: .9;
+            letter-spacing: -.045em;
+            font-variant-numeric: lining-nums;
+            color: var(--gold);
+        }
         /* Поверхности браузера — из палитры, а не по умолчанию. */
         ::selection { background: var(--gold); color: var(--ink); }
         html { scrollbar-color: var(--gold-dim) var(--surface); }
@@ -744,6 +764,20 @@
             padding-inline: max(16px, calc((100vw - var(--col)) / 2 + clamp(16px, 2vw, 32px)));
         }
         .bleed--dark { background: #07070A; }
+        /* Полоса остаётся тёмной и в светлой теме, поэтому её текст
+           должен брать тёмные токены, иначе серое по чёрному. */
+        body.light .bleed--dark {
+            --text: #F6F3EA;
+            --muted: #C2BEB2;
+            --peck: #C2BEB2;
+            --line: #C2BEB2;
+            --border: #6E6A60;
+            --gold: #E7C66B;
+            --gold-bright: #F2DCA0;
+            --gold-dim: #C7B585;
+            --ink: #0A0A0C;
+            color: #F6F3EA;
+        }
         .bleed--lift { background: var(--surface); }
 
         .exhibit {
@@ -1241,6 +1275,106 @@
         .hm-count a { color: var(--gold); }
 
         /* ---------- Архив рода: асимметрия, настоящие вещи ---------- */
+
+        /* ---------- Стена имён: всё, что записано, и всё, чего ещё нет ---------- */
+        .wall { padding-block: clamp(72px, 9vw, 152px); text-align: center; }
+        .wall-lead {
+            max-width: 62ch;
+            margin: 20px auto 0;
+            color: var(--muted);
+            font-size: clamp(1rem, 1.45vw, 1.18rem);
+            line-height: 1.75;
+        }
+        .wall-count {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: clamp(22px, 4.5vw, 72px);
+            margin-top: clamp(28px, 3.5vw, 48px);
+        }
+        .wall-count div { min-width: 92px; }
+        .wall-count b {
+            display: block;
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(2.1rem, 4.6vw, 3.8rem);
+            line-height: 1;
+            letter-spacing: -.03em;
+            color: var(--gold);
+        }
+        .wall-count i {
+            display: block;
+            margin-top: 8px;
+            font-style: normal;
+            font-size: .8rem;
+            letter-spacing: .09em;
+            color: var(--muted);
+        }
+        .wall-count .dim b { color: var(--peck); }
+
+        .wall-gen { margin-top: clamp(30px, 4vw, 58px); }
+        .wall-gen .cap {
+            font-size: .74rem;
+            letter-spacing: .15em;
+            color: var(--gold-dim);
+            margin-bottom: 14px;
+        }
+        .wall-names {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: baseline;
+            gap: .3em .72em;
+        }
+        .wall-names a {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            color: var(--peck);
+            text-decoration: none;
+            transition: color 180ms var(--ease), opacity 180ms var(--ease);
+        }
+        .wall-names a:hover,
+        .wall-names a:focus-visible { color: var(--gold-bright); }
+        /* Имя, о котором уже написано, горит золотом. Пока таких нет —
+           и это видно: стена сама показывает, сколько работы впереди. */
+        .wall-names .told a { color: var(--gold); }
+        /* Размер — это колено, то есть подтверждённая цепочка отец → сын.
+           Не заслуги, не возраст, не старшинство. */
+        .g0 a { font-size: clamp(2.6rem, 6.4vw, 5.4rem); }
+        .g1 a { font-size: clamp(1.85rem, 3.8vw, 3.2rem); }
+        .g2 a { font-size: clamp(1.05rem, 1.7vw, 1.5rem); }
+        .g3 a { font-size: clamp(.95rem, 1.45vw, 1.28rem); }
+        .g4 a { font-size: clamp(.92rem, 1.3vw, 1.14rem); }
+        .g5 a { font-size: clamp(.9rem, 1.2vw, 1.06rem); }
+
+        .wall-note {
+            max-width: 64ch;
+            margin: clamp(34px, 4.5vw, 62px) auto 0;
+            font-size: .85rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+        .wall-cta {
+            display: inline-block;
+            margin-top: 26px;
+            padding: 14px 28px;
+            border: 1px solid var(--gold);
+            border-radius: 10px;
+            color: var(--gold-bright);
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 180ms var(--ease), color 180ms var(--ease);
+        }
+        .wall-cta:hover, .wall-cta:focus-visible { background: var(--gold); color: var(--ink); }
+
+        /* Полоса цифр больше не отдельная сцена: три факта строкой под стеной. */
+        .stats--quiet { background: none; padding-block: clamp(26px, 3vw, 44px); }
+        .stats--quiet .num { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
+
         .hm-arch {
             margin-block: clamp(48px, 8vw, 104px) 0;
             padding-block: clamp(44px, 7vw, 92px);
@@ -2228,7 +2362,221 @@
         </a>
     </div>
 
-    <div class="stats bleed bleed--dark reveal">
+
+    <section class="wall bleed bleed--dark" id="esimder">
+        <h2 class="scene-title">Стена имён</h2>
+
+        <p class="wall-lead">
+            Все имена, какие есть в записи. Каждое стоит на подтверждённой цепочке отец → сын. Биографии ещё не написаны — это пустые места, и их можно заполнить.
+            
+        </p>
+
+        <div class="wall-count">
+            <div>
+                <b>68</b>
+                <i>ИМЁН ЗАПИСАНО</i>
+            </div>
+            <div class="dim">
+                <b>0</b>
+                <i>БИОГРАФИЙ НАПИСАНО</i>
+            </div>
+            <div class="dim">
+                <b>68</b>
+                <i>ЖДУТ СВОЕГО РАССКАЗА</i>
+            </div>
+        </div>
+
+        
+        <div class="wall-gen reveal">
+            <div class="cap">1-Е КОЛЕНО · 1</div>
+            <ul class="wall-names g0">
+                
+                <li><a href="/ru/shezhire/#p1">Шанышқылы (Ерназар)</a></li>
+                
+            </ul>
+        </div>
+        
+        <div class="wall-gen reveal">
+            <div class="cap">2-Е КОЛЕНО · 4</div>
+            <ul class="wall-names g1">
+                
+                <li><a href="/ru/shezhire/#p2">Балық</a></li>
+                
+                <li><a href="/ru/shezhire/#p64">Дархан мен Салар</a></li>
+                
+                <li><a href="/ru/shezhire/#p30">Күрпік (Бектау)</a></li>
+                
+                <li><a href="/ru/shezhire/#p41">Саңырау</a></li>
+                
+            </ul>
+        </div>
+        
+        <div class="wall-gen reveal">
+            <div class="cap">3-Е КОЛЕНО · 32</div>
+            <ul class="wall-names g2">
+                
+                <li><a href="/ru/shezhire/#p35">Араншы</a></li>
+                
+                <li><a href="/ru/shezhire/#p36">Ағанай</a></li>
+                
+                <li><a href="/ru/shezhire/#p18">Ақкөтей</a></li>
+                
+                <li><a href="/ru/shezhire/#p3">Балта</a></li>
+                
+                <li><a href="/ru/shezhire/#p42">Бердіс</a></li>
+                
+                <li><a href="/ru/shezhire/#p40">Бесұл (Бесауыл)</a></li>
+                
+                <li><a href="/ru/shezhire/#p31">Боқа</a></li>
+                
+                <li><a href="/ru/shezhire/#p55">Дербіс</a></li>
+                
+                <li><a href="/ru/shezhire/#p66">Еңкес</a></li>
+                
+                <li><a href="/ru/shezhire/#p5">Жабы</a></li>
+                
+                <li><a href="/ru/shezhire/#p6">Жабытай</a></li>
+                
+                <li><a href="/ru/shezhire/#p16">Жаңбыршы</a></li>
+                
+                <li><a href="/ru/shezhire/#p38">Жолық</a></li>
+                
+                <li><a href="/ru/shezhire/#p7">Жүнсіз</a></li>
+                
+                <li><a href="/ru/shezhire/#p39">Көрік (Байғұтты)</a></li>
+                
+                <li><a href="/ru/shezhire/#p15">Мамыт</a></li>
+                
+                <li><a href="/ru/shezhire/#p14">Маңғыт</a></li>
+                
+                <li><a href="/ru/shezhire/#p65">Оршақ</a></li>
+                
+                <li><a href="/ru/shezhire/#p10">Сұрым</a></li>
+                
+                <li><a href="/ru/shezhire/#p32">Тастоғызақ</a></li>
+                
+                <li><a href="/ru/shezhire/#p34">Тоғызақ</a></li>
+                
+                <li><a href="/ru/shezhire/#p8">Тұрқыс (Түргіс)</a></li>
+                
+                <li><a href="/ru/shezhire/#p68">Шошым</a></li>
+                
+                <li><a href="/ru/shezhire/#p4">Шыбынтай</a></li>
+                
+                <li><a href="/ru/shezhire/#p33">Қаратоғызақ</a></li>
+                
+                <li><a href="/ru/shezhire/#p13">Қарақалпақ</a></li>
+                
+                <li><a href="/ru/shezhire/#p12">Қатаған</a></li>
+                
+                <li><a href="/ru/shezhire/#p11">Қият</a></li>
+                
+                <li><a href="/ru/shezhire/#p9">Қырсадақ (Қырықсадақ)</a></li>
+                
+                <li><a href="/ru/shezhire/#p67">Құлтума</a></li>
+                
+                <li><a href="/ru/shezhire/#p17">Құлшығаш</a></li>
+                
+                <li><a href="/ru/shezhire/#p37">Әжіке</a></li>
+                
+            </ul>
+        </div>
+        
+        <div class="wall-gen reveal">
+            <div class="cap">4-Е КОЛЕНО · 23</div>
+            <ul class="wall-names g3">
+                
+                <li><a href="/ru/shezhire/#p56">Бесбай</a></li>
+                
+                <li><a href="/ru/shezhire/#p49">Бессоқыр</a></li>
+                
+                <li><a href="/ru/shezhire/#p60">Бесқасқа</a></li>
+                
+                <li><a href="/ru/shezhire/#p61">Елукер</a></li>
+                
+                <li><a href="/ru/shezhire/#p57">Жапатеке</a></li>
+                
+                <li><a href="/ru/shezhire/#p48">Жарылқас</a></li>
+                
+                <li><a href="/ru/shezhire/#p63">Жаулы</a></li>
+                
+                <li><a href="/ru/shezhire/#p53">Жауқашты</a></li>
+                
+                <li><a href="/ru/shezhire/#p19">Жоғарғы Ақкөтейлер</a></li>
+                
+                <li><a href="/ru/shezhire/#p54">Жұдырық</a></li>
+                
+                <li><a href="/ru/shezhire/#p43">Көкмойын</a></li>
+                
+                <li><a href="/ru/shezhire/#p59">Көнексары</a></li>
+                
+                <li><a href="/ru/shezhire/#p24">Ортаңғы Ақкөтейлер</a></li>
+                
+                <li><a href="/ru/shezhire/#p44">Сасбақа</a></li>
+                
+                <li><a href="/ru/shezhire/#p50">Сәрке</a></li>
+                
+                <li><a href="/ru/shezhire/#p52">Тоқымбай</a></li>
+                
+                <li><a href="/ru/shezhire/#p25">Төменгі Ақкөтейлер</a></li>
+                
+                <li><a href="/ru/shezhire/#p46">Шалпа</a></li>
+                
+                <li><a href="/ru/shezhire/#p62">Қамалаш (Қаламыш)</a></li>
+                
+                <li><a href="/ru/shezhire/#p51">Қаратұқым</a></li>
+                
+                <li><a href="/ru/shezhire/#p58">Қорсай</a></li>
+                
+                <li><a href="/ru/shezhire/#p47">Қоңырбөрік</a></li>
+                
+                <li><a href="/ru/shezhire/#p45">Қызылмойын</a></li>
+                
+            </ul>
+        </div>
+        
+        <div class="wall-gen reveal">
+            <div class="cap">5-Е КОЛЕНО · 5</div>
+            <ul class="wall-names g4">
+                
+                <li><a href="/ru/shezhire/#p20">Базаржапыр тобы</a></li>
+                
+                <li><a href="/ru/shezhire/#p21">Бестентек тобы</a></li>
+                
+                <li><a href="/ru/shezhire/#p23">Жалал төбе тобы</a></li>
+                
+                <li><a href="/ru/shezhire/#p22">Тас (Қаражол) тобы</a></li>
+                
+                <li><a href="/ru/shezhire/#p26">Қаракөк</a></li>
+                
+            </ul>
+        </div>
+        
+        <div class="wall-gen reveal">
+            <div class="cap">6-Е КОЛЕНО · 3</div>
+            <ul class="wall-names g5">
+                
+                <li><a href="/ru/shezhire/#p27">Дали</a></li>
+                
+                <li><a href="/ru/shezhire/#p29">Жаманқара</a></li>
+                
+                <li><a href="/ru/shezhire/#p28">Күмісқұйысқан</a></li>
+                
+            </ul>
+        </div>
+        
+
+        <p class="wall-note">
+            Размер букв показывает колено — подтверждённую цепочку от Ерназара, а не заслуги человека. 68 — это число имён в записи, а не размер рода.
+            
+        </p>
+
+        <a class="wall-cta" href="/ru/baylanys/">
+            Дополнить свою ветвь
+        </a>
+    </section>
+
+    <div class="stats stats--quiet reveal">
         <div class="stat"><div class="num" data-count="4">0</div><div class="label">основные ветви</div></div>
         <div class="stat"><div class="num" data-count="68">0</div><div class="label">подразделений в шежире</div></div>
         <div class="stat"><div class="num">XVII</div><div class="label">век первых упоминаний</div></div>
