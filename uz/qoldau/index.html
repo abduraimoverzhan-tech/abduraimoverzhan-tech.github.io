@@ -1063,6 +1063,49 @@
             color: var(--muted);
             font-size: 1.05em;
         }
+        /* Нить целей: имена → материалы → будущий архив.
+           Это образ того, ради чего собирают, а не отчёт о расходах. */
+        .d-path {
+            position: relative;
+            margin: clamp(28px, 5vw, 56px) 0 clamp(32px, 5vw, 60px);
+            padding: clamp(24px, 3vw, 36px) 0;
+        }
+        .d-path svg { display: block; width: 100%; height: 86px; overflow: visible; }
+        .d-path .ln { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; }
+        .d-path .dt { fill: var(--gold); }
+        .d-words {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+            text-align: center;
+        }
+        .d-words span {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(.95rem, 2vw, 1.45rem);
+            color: var(--text);
+            line-height: 1.25;
+        }
+        .d-words span:nth-child(2) { color: var(--gold-bright); }
+        @media (prefers-reduced-motion: no-preference) {
+            html:not([data-a11y-motion="off"]) .d-path .ln {
+                stroke-dasharray: 1000;
+                stroke-dashoffset: 1000;
+                animation: d-draw 700ms var(--ease) 150ms forwards;
+            }
+            html:not([data-a11y-motion="off"]) .d-path .dt {
+                opacity: 0;
+                animation: d-dot 260ms var(--ease) forwards;
+            }
+            html:not([data-a11y-motion="off"]) .d-path .dt:nth-of-type(1) { animation-delay: 300ms; }
+            html:not([data-a11y-motion="off"]) .d-path .dt:nth-of-type(2) { animation-delay: 560ms; }
+            html:not([data-a11y-motion="off"]) .d-path .dt:nth-of-type(3) { animation-delay: 820ms; }
+        }
+        @keyframes d-draw { to { stroke-dashoffset: 0; } }
+        @keyframes d-dot { to { opacity: 1; } }
+        .thanks-mark { display: inline-block; width: 22px; height: 22px; vertical-align: -4px; margin-left: 8px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
         .donate-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -1203,6 +1246,21 @@
     <h1>Loyihani qo'llab-quvvatlash</h1>
     <div class="ornament">❖</div>
 
+
+    <div class="d-path" aria-hidden="true">
+        <svg viewBox="0 0 900 86" preserveAspectRatio="none">
+            <path class="ln" d="M60 60 C 230 60, 250 18, 450 18 C 650 18, 670 60, 840 60"/>
+            <circle class="dt" cx="60" cy="60" r="6"/>
+            <circle class="dt" cx="450" cy="18" r="7"/>
+            <circle class="dt" cx="840" cy="60" r="6"/>
+        </svg>
+        <div class="d-words">
+            <span>Ismlar</span>
+            <span>Materiallar</span>
+            <span>Kelajak arxivi</span>
+        </div>
+    </div>
+
     <p class="donate-intro">
         Shanishqili urug'i sayti jamoa kuchi bilan rivojlanadi. Sizning yordamingiz server va domen to'lovlariga, kitoblar va arxivlarni raqamlashtirishga, shajarani to'ldirishga yordam beradi.
         
@@ -1221,7 +1279,7 @@
 
     
 
-    <p class="thanks">Qo'llab-quvvatlaganingiz uchun rahmat! 🤲</p>
+    <p class="thanks">Qo'llab-quvvatlaganingiz uchun rahmat!<svg class="thanks-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.7 12 20 12 20z"/></svg></p>
 
     </main>
 

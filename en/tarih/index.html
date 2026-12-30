@@ -1056,6 +1056,77 @@
     </script>
     
     <style>
+        /* ---------- Тарих: страница чтения ---------- */
+        .ar-top {
+            position: relative;
+            min-height: 330px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(32px, 6vw, 72px) 0 clamp(32px, 6vw, 64px) clamp(26px, 4vw, 54px);
+            margin-bottom: clamp(32px, 5vw, 64px);
+        }
+        /* Вертикальная нить титула — прочерчивается при появлении */
+        .ar-top::before {
+            content: "";
+            position: absolute;
+            left: 0; top: 10%;
+            width: 2px; height: 80%;
+            background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dim) 70%, transparent 100%);
+            transform-origin: top;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            html:not([data-a11y-motion="off"]) .ar-top::before {
+                scale: 1 0;
+                animation: ar-line 600ms var(--ease) 120ms forwards;
+            }
+        }
+        @keyframes ar-line { to { scale: 1 1; } }
+        .ar-top h1 { margin: 0 0 .35em; }
+        .ar-which {
+            color: var(--gold);
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(1.4rem, 3.4vw, 2.6rem);
+            max-width: 22ch;
+            line-height: 1.35;
+        }
+        .ar-wrap { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 220px); gap: clamp(24px, 4vw, 64px); align-items: start; }
+        .ar-body { max-width: 760px; }
+        .ar-added { color: var(--muted); font-size: .85rem; margin-bottom: 2em; }
+        /* Оглавление: строится из настоящих подзаголовков статьи, иначе не выводится */
+        .ar-toc { position: sticky; top: 96px; display: none; }
+        .ar-toc.on { display: block; }
+        .ar-toc .tt { color: var(--gold); font-size: .8rem; letter-spacing: .08em; margin-bottom: 12px; }
+        .ar-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
+        .ar-toc li { margin: 0; }
+        .ar-toc a {
+            display: block;
+            padding: 7px 0 7px 14px;
+            margin-left: -1px;
+            border-left: 2px solid transparent;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: .9rem;
+            line-height: 1.4;
+        }
+        .ar-toc a:hover, .ar-toc a:focus-visible { color: var(--gold-bright); border-left-color: var(--gold-dim); }
+        .ar-toc a.here { color: var(--gold); border-left-color: var(--gold); }
+        .ar-next { margin-top: clamp(40px, 6vw, 80px); padding-top: 26px; border-top: 1px solid var(--border); }
+        .ar-next h2 { font-size: 1.15rem; color: var(--muted); font-weight: normal; margin: 0 0 16px; }
+        .ar-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+        .ar-links a {
+            display: block;
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            transition: border-color 180ms var(--ease), color 180ms var(--ease);
+        }
+        .ar-links a:hover, .ar-links a:focus-visible { border-color: var(--gold); color: var(--gold-bright); }
+        @media (max-width: 1000px) { .ar-wrap { grid-template-columns: 1fr; } .ar-toc { display: none !important; } }
+
         .article-card {
             padding: 28px 30px;
             margin-bottom: 26px;
@@ -1142,14 +1213,16 @@
     <main id="main" tabindex="-1">
         <span class="qx-thread" aria-hidden="true"><i></i><b></b></span>
         
-    <h1>History of the clan</h1>
-    <div class="ornament">❖</div>
-
     
-        <article class="article-card exhibit reveal">
-            <h2>Шанышқылы руының тарихы</h2>
-            <div class="date">13.07.2026</div>
-            <div class="md"><h2>Шанышқылы руының тарихы</h2>
+    <header class="ar-top">
+        <h1>History of the clan</h1>
+        <div class="ar-which">Шанышқылы руының тарихы</div>
+    </header>
+
+    <div class="ar-wrap">
+        <article class="ar-body">
+            <div class="ar-added">Added to the site: 13.07.2026</div>
+            <div class="md" id="arText"><h2>Шанышқылы руының тарихы</h2>
 <p>Шанышқылы — қазақ халқының Ұлы жүзіне кіретін көне рулардың бірі. Рудың тарихы Оңтүстік Қазақстан, Ташкент өңірі, Шыршық, Келес, Талас, Арыс өзендерінің аңғарлары, Қаратау, Сарыарқа және Жетісу аймақтарымен тығыз байланысты. Шанышқылы ұрпақтары ғасырлар бойы туған жерді қорғауға, ел бірлігін сақтауға және ұлттық салт-дәстүрді кейінгі буынға жеткізуге үлес қосқан.</p>
 <h3>Рудың шығу тегі</h3>
 <p>Шанышқылы руының ерте кезеңдегі шығу тарихы толық зерттеліп біткен жоқ. Рудың пайда болуы туралы шежірелер мен тарихи еңбектерде бірнеше нұсқа кездеседі.</p>
@@ -1200,6 +1273,21 @@
 <p>Шежіре — ұрпаққа мұра.</p>
 <p>Айрылмас!</p></div>
         </article>
+        <nav class="ar-toc" id="arToc" aria-label="Article sections">
+            <div class="tt">IN THIS ARTICLE</div>
+            <ol></ol>
+        </nav>
+    </div>
+
+    <section class="ar-next">
+        <h2>Other materials in the archive</h2>
+        <div class="ar-links">
+            <a href="/en/shezhire/">The clan shezhire →</a>
+            <a href="/en/tulgalar/">People of the clan →</a>
+            <a href="/en/kitaptar/">Books →</a>
+        </div>
+    </section>
+    
     
 
     </main>
@@ -1625,5 +1713,39 @@
     
     </script>
     
+<script>
+// Оглавление строится из настоящих подзаголовков статьи.
+// Нет подзаголовков — нет и оглавления: фиктивное не рисуем.
+(function () {
+    var текст = document.getElementById('arText');
+    var блок = document.getElementById('arToc');
+    if (!текст || !блок) { return; }
+    var главы = текст.querySelectorAll('h2, h3');
+    if (главы.length < 2) { return; }
+    var список = блок.querySelector('ol');
+    var ссылки = [];
+    главы.forEach(function (г, i) {
+        if (!г.id) { г.id = 'gl' + (i + 1); }
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + г.id;
+        a.textContent = г.textContent;
+        li.appendChild(a); список.appendChild(li);
+        ссылки.push(a);
+    });
+    блок.classList.add('on');
+    // Отмечаем, где человек сейчас читает
+    var наблюдатель = new IntersectionObserver(function (записи) {
+        записи.forEach(function (з) {
+            if (!з.isIntersecting) { return; }
+            ссылки.forEach(function (a) { a.classList.remove('here'); });
+            var a = блок.querySelector('a[href="#' + з.target.id + '"]');
+            if (a) { a.classList.add('here'); }
+        });
+    }, { rootMargin: '-80px 0px -70% 0px' });
+    главы.forEach(function (г) { наблюдатель.observe(г); });
+})();
+</script>
+
 </body>
 </html>
