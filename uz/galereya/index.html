@@ -583,6 +583,17 @@
         }
         .reveal.visible { opacity: 1; transform: none; }
 
+
+        /* Текст статей: заголовки, абзацы, списки */
+        .md h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); margin: 1.6em 0 .5em; color: var(--gold); }
+        .md h3 { font-size: 1.2rem; margin: 1.4em 0 .4em; color: var(--text); }
+        .md h4, .md h5 { font-size: 1.05rem; margin: 1.2em 0 .3em; color: var(--text); }
+        .md p { margin: 0 0 1em; max-width: 72ch; }
+        .md ul { margin: 0 0 1em 1.2em; max-width: 72ch; }
+        .md li { margin: .25em 0; }
+        .md > :first-child { margin-top: 0; }
+        .md > :last-child { margin-bottom: 0; }
+
         .exhibit {
             background: var(--card);
             border: 1px solid var(--border);
