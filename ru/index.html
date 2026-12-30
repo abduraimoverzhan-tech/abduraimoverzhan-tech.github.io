@@ -982,6 +982,33 @@
 
         .tas-slab svg { display: block; width: 100%; height: auto; }
 
+        /* Всадник — изображение из галереи рода, декоративный слой под знаками.
+           900 px, 109 КБ: на первом экране тяжёлое грузить нельзя. */
+        .tas-slab { position: relative; }
+        .sl-photo {
+            position: absolute;
+            inset: 6% -4% 2% 18%;
+            z-index: -1;
+            background: url('/static/pages/img/hero-rider.webp') center 18% / cover no-repeat;
+            opacity: .3;
+            filter: grayscale(.28) contrast(1.08) brightness(1.06);
+            -webkit-mask-image: radial-gradient(68% 62% at 56% 44%, #000 28%, transparent 78%);
+            mask-image: radial-gradient(68% 62% at 56% 44%, #000 28%, transparent 78%);
+            transform: translate(calc(var(--mx) * 5px), calc(var(--my) * 5px)) scale(1.02);
+            transition: transform 320ms ease-out;
+            pointer-events: none;
+        }
+        body.light .sl-photo { opacity: .16; filter: grayscale(.5) contrast(1.02); }
+        @media (hover: none) { .sl-photo { transform: none; } }
+        @media (max-width: 860px) {
+            /* на телефоне снимок шире плиты, чтобы края ушли за экран */
+            .sl-photo { inset: 2% -10% 0 -10%; opacity: .26; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html:not([data-a11y-motion="on"]) .sl-photo { transform: none; }
+        }
+        html[data-a11y-motion="off"] .sl-photo { transform: none !important; }
+
         /* ---------- Движение сцены (решение Codex) ---------- */
         .tas-slab {
             --mx: 0; --my: 0;
@@ -1393,6 +1420,7 @@
       </div>
 
       <div class="tas-slab" aria-hidden="true">
+        <div class="sl-photo"></div>
         <svg viewBox="0 0 560 660" role="presentation" focusable="false">
           <g class="sl-links">
       <line x1="280.0" y1="102.0" x2="139.7" y2="193.9"/>
