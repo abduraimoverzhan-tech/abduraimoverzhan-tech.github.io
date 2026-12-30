@@ -465,9 +465,11 @@
             .lang-pill.open .lang-menu { display: block; pointer-events: auto; }
         }
 
+        body { overflow-x: clip; }
+
         main {
             position: relative;
-            max-width: 1020px;
+            max-width: 1180px;
             margin: 0 auto;
             padding: 40px 20px;
             min-height: 60vh;
@@ -488,14 +490,14 @@
         /* ================= Креативный слой (qx-creative) ================= */
 
         /* 1. Переход между страницами — страницы перетекают, а не моргают */
-        @media (prefers-reduced-motion: no-preference) {
+        
             @view-transition { navigation: auto; }
             ::view-transition-old(root) { animation: vt-out 220ms ease-in both; }
             ::view-transition-new(root) { animation: vt-in 320ms var(--ease) both; }
             @keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
             @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
             header { view-transition-name: qx-header; }
-        }
+        
 
         /* 2. Карточки в сетке появляются волной, а не все разом */
         .reveal:nth-child(2) { transition-delay: 70ms; }
@@ -635,7 +637,7 @@
         }
         /* Прорастание: нить тянется ровно настолько, насколько прокручена страница */
         @supports (animation-timeline: scroll()) {
-            @media (prefers-reduced-motion: no-preference) {
+            
                 html:not([data-a11y-motion="off"]) .qx-thread i {
                     scale: 1 0;
                     animation: qx-grow linear both;
@@ -646,7 +648,7 @@
                     animation: qx-bead linear both;
                     animation-timeline: scroll();
                 }
-            }
+            
         }
         @keyframes qx-grow { to { scale: 1 1; } }
         @keyframes qx-bead { to { top: 100%; } }
@@ -729,6 +731,16 @@
         @media (prefers-reduced-motion: reduce) {
             html:not([data-a11y-motion="on"]) .mem-call { transition: none; }
         }
+
+        /* Полоса во всю ширину экрана: ломает однообразие колонки */
+        .bleed {
+            position: relative;
+            width: 100vw;
+            margin-inline: calc(50% - 50vw);
+            padding-inline: max(24px, calc(50vw - 590px));
+        }
+        .bleed--dark { background: #07070A; }
+        .bleed--lift { background: var(--surface); }
 
         .exhibit {
             background: var(--card);
@@ -1015,6 +1027,31 @@
             animation: none !important;
             transition: none !important;
         }
+        html[data-a11y-motion="off"] *,
+        html[data-a11y-motion="off"] *::before,
+        html[data-a11y-motion="off"] *::after { animation-timeline: none !important; }
+
+        /* --- Без движения: показываем сразу готовый ВИДИМЫЙ вид.
+               Иначе анимация замерла бы на своём последнем кадре,
+               а у сцены девиза последний кадр — прозрачный. --- */
+        .qx-still .cry-mid,
+        .qx-still .hm-cry-text .w span,
+        .qx-still .tas-lead,
+        .qx-still .tas-facts,
+        .qx-still .reveal,
+        .qx-still .d-path .dt { opacity: 1 !important; transform: none !important; translate: none !important; }
+        .qx-still .cry-pin .shot,
+        .qx-still .tas-slab > svg,
+        .qx-still .hm-face .shutter img,
+        .qx-still .sl-photo { transform: none !important; }
+        .qx-still .hm-face .shutter { clip-path: none !important; }
+        .qx-still .qx-thread i,
+        .qx-still .ar-top::before { scale: 1 1 !important; }
+        .qx-still .qx-thread b { opacity: 0 !important; }
+        .qx-still .d-path .ln { stroke-dashoffset: 0 !important; }
+        .qx-still .cry-stage { height: auto !important; }
+        .qx-still .cry-pin { position: static !important; height: auto !important; padding-block: clamp(60px, 10vw, 140px); }
+
         html[data-a11y-motion="off"] { scroll-behavior: auto !important; }
         html[data-a11y-motion="off"] .reveal { opacity: 1 !important; transform: none !important; }
         html[data-a11y-motion="off"] .spark { display: none !important; }
@@ -1024,6 +1061,8 @@
             html:not([data-a11y-motion="on"]) *,
             html:not([data-a11y-motion="on"]) *::before,
             html:not([data-a11y-motion="on"]) *::after {
+                /* длительности мало: прокруточные анимации её не слушают */
+                animation-timeline: none !important;
                 animation-duration: 0.001s !important;
                 transition-duration: 0.001s !important;
             }
@@ -1088,7 +1127,7 @@
             line-height: 1.25;
         }
         .d-words span:nth-child(2) { color: var(--gold-bright); }
-        @media (prefers-reduced-motion: no-preference) {
+        
             html:not([data-a11y-motion="off"]) .d-path .ln {
                 stroke-dasharray: 1000;
                 stroke-dashoffset: 1000;
@@ -1101,7 +1140,7 @@
             html:not([data-a11y-motion="off"]) .d-path .dt:nth-of-type(1) { animation-delay: 300ms; }
             html:not([data-a11y-motion="off"]) .d-path .dt:nth-of-type(2) { animation-delay: 560ms; }
             html:not([data-a11y-motion="off"]) .d-path .dt:nth-of-type(3) { animation-delay: 820ms; }
-        }
+        
         @keyframes d-draw { to { stroke-dashoffset: 0; } }
         @keyframes d-dot { to { opacity: 1; } }
         .thanks-mark { display: inline-block; width: 22px; height: 22px; vertical-align: -4px; margin-left: 8px; stroke: currentColor; fill: none; stroke-width: 1.5; }
@@ -1713,5 +1752,21 @@
         }
     </script>
 
+
+<script>
+// Решаем один раз, спокоен ли сайт: системная настройка плюс выключатель панели.
+(function () {
+    var h = document.documentElement;
+    function решить() {
+        var режим = h.getAttribute('data-a11y-motion');
+        var система = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var тихо = режим === 'off' || (система && режим !== 'on');
+        h.classList.toggle('qx-still', тихо);
+    }
+    решить();
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', решить);
+    new MutationObserver(решить).observe(h, { attributes: true, attributeFilter: ['data-a11y-motion'] });
+})();
+</script>
 </body>
 </html>

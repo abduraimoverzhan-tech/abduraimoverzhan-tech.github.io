@@ -465,9 +465,11 @@
             .lang-pill.open .lang-menu { display: block; pointer-events: auto; }
         }
 
+        body { overflow-x: clip; }
+
         main {
             position: relative;
-            max-width: 1020px;
+            max-width: 1180px;
             margin: 0 auto;
             padding: 40px 20px;
             min-height: 60vh;
@@ -488,14 +490,14 @@
         /* ================= Креативный слой (qx-creative) ================= */
 
         /* 1. Переход между страницами — страницы перетекают, а не моргают */
-        @media (prefers-reduced-motion: no-preference) {
+        
             @view-transition { navigation: auto; }
             ::view-transition-old(root) { animation: vt-out 220ms ease-in both; }
             ::view-transition-new(root) { animation: vt-in 320ms var(--ease) both; }
             @keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
             @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
             header { view-transition-name: qx-header; }
-        }
+        
 
         /* 2. Карточки в сетке появляются волной, а не все разом */
         .reveal:nth-child(2) { transition-delay: 70ms; }
@@ -635,7 +637,7 @@
         }
         /* Прорастание: нить тянется ровно настолько, насколько прокручена страница */
         @supports (animation-timeline: scroll()) {
-            @media (prefers-reduced-motion: no-preference) {
+            
                 html:not([data-a11y-motion="off"]) .qx-thread i {
                     scale: 1 0;
                     animation: qx-grow linear both;
@@ -646,7 +648,7 @@
                     animation: qx-bead linear both;
                     animation-timeline: scroll();
                 }
-            }
+            
         }
         @keyframes qx-grow { to { scale: 1 1; } }
         @keyframes qx-bead { to { top: 100%; } }
@@ -729,6 +731,16 @@
         @media (prefers-reduced-motion: reduce) {
             html:not([data-a11y-motion="on"]) .mem-call { transition: none; }
         }
+
+        /* Полоса во всю ширину экрана: ломает однообразие колонки */
+        .bleed {
+            position: relative;
+            width: 100vw;
+            margin-inline: calc(50% - 50vw);
+            padding-inline: max(24px, calc(50vw - 590px));
+        }
+        .bleed--dark { background: #07070A; }
+        .bleed--lift { background: var(--surface); }
 
         .exhibit {
             background: var(--card);
@@ -1015,6 +1027,31 @@
             animation: none !important;
             transition: none !important;
         }
+        html[data-a11y-motion="off"] *,
+        html[data-a11y-motion="off"] *::before,
+        html[data-a11y-motion="off"] *::after { animation-timeline: none !important; }
+
+        /* --- Без движения: показываем сразу готовый ВИДИМЫЙ вид.
+               Иначе анимация замерла бы на своём последнем кадре,
+               а у сцены девиза последний кадр — прозрачный. --- */
+        .qx-still .cry-mid,
+        .qx-still .hm-cry-text .w span,
+        .qx-still .tas-lead,
+        .qx-still .tas-facts,
+        .qx-still .reveal,
+        .qx-still .d-path .dt { opacity: 1 !important; transform: none !important; translate: none !important; }
+        .qx-still .cry-pin .shot,
+        .qx-still .tas-slab > svg,
+        .qx-still .hm-face .shutter img,
+        .qx-still .sl-photo { transform: none !important; }
+        .qx-still .hm-face .shutter { clip-path: none !important; }
+        .qx-still .qx-thread i,
+        .qx-still .ar-top::before { scale: 1 1 !important; }
+        .qx-still .qx-thread b { opacity: 0 !important; }
+        .qx-still .d-path .ln { stroke-dashoffset: 0 !important; }
+        .qx-still .cry-stage { height: auto !important; }
+        .qx-still .cry-pin { position: static !important; height: auto !important; padding-block: clamp(60px, 10vw, 140px); }
+
         html[data-a11y-motion="off"] { scroll-behavior: auto !important; }
         html[data-a11y-motion="off"] .reveal { opacity: 1 !important; transform: none !important; }
         html[data-a11y-motion="off"] .spark { display: none !important; }
@@ -1024,6 +1061,8 @@
             html:not([data-a11y-motion="on"]) *,
             html:not([data-a11y-motion="on"]) *::before,
             html:not([data-a11y-motion="on"]) *::after {
+                /* длительности мало: прокруточные анимации её не слушают */
+                animation-timeline: none !important;
                 animation-duration: 0.001s !important;
                 transition-duration: 0.001s !important;
             }
@@ -1198,7 +1237,11 @@
         .hm-count a { color: var(--gold); }
 
         /* ---------- Архив рода: асимметрия, настоящие вещи ---------- */
-        .hm-arch { margin: clamp(48px, 8vw, 104px) 0; }
+        .hm-arch {
+            margin-block: clamp(48px, 8vw, 104px) 0;
+            padding-block: clamp(44px, 7vw, 92px);
+        }
+        .hm-arch .hm-face { min-height: clamp(380px, 46vw, 620px); }
         .hm-grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(16px, 2.6vw, 28px); }
         .hm-it {
             position: relative;
@@ -1239,6 +1282,196 @@
             .hm-face { min-height: 340px; }
         }
 
+        /* ---------- Первый экран уходит в глубину (план Codex №1) ----------
+           За первые 70vh прокрутки снимок наезжает, сцена поднимается,
+           текст растворяется. Кнопки гасим не до нуля — они ещё в фокусе. */
+        @supports (animation-timeline: scroll(root)) {
+            
+                html:not([data-a11y-motion="off"]) .tas-depth .sl-photo {
+                    animation: tas-back linear both;
+                    animation-timeline: scroll(root);
+                    animation-range: 0 70vh;
+                }
+                html:not([data-a11y-motion="off"]) .tas-depth .tas-slab > svg {
+                    animation: tas-up linear both;
+                    animation-timeline: scroll(root);
+                    animation-range: 0 70vh;
+                }
+                html:not([data-a11y-motion="off"]) .tas-depth .tas-lead,
+                html:not([data-a11y-motion="off"]) .tas-depth .tas-facts {
+                    animation: tas-dim linear both;
+                    animation-timeline: scroll(root);
+                    animation-range: 0 45vh;
+                }
+            
+        }
+        @keyframes tas-back { to { transform: scale(1.06) translateY(-1%); } }
+        @keyframes tas-up   { to { transform: translateY(-32px); } }
+        @keyframes tas-dim  { to { opacity: .12; transform: translateY(-14px); } }
+
+        /* ---------- Портрет архива раскрывается (план Codex №3) ---------- */
+        .hm-face .shutter {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+        .hm-face .shutter img {
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        @supports (animation-timeline: view()) {
+            
+                html:not([data-a11y-motion="off"]) .hm-face .shutter {
+                    animation: shut-open 650ms var(--ease) both;
+                    animation-timeline: view();
+                    animation-range: entry 18% entry 86%;
+                }
+                html:not([data-a11y-motion="off"]) .hm-face .shutter img {
+                    animation: shut-zoom 650ms var(--ease) both;
+                    animation-timeline: view();
+                    animation-range: entry 18% entry 92%;
+                }
+            
+        }
+        @keyframes shut-open {
+            from { clip-path: inset(0 18% 0 18%); }
+            to   { clip-path: inset(0 0 0 0); }
+        }
+        @keyframes shut-zoom { from { transform: scale(1.08); } to { transform: none; } }
+
+        /* ---------- Закреплённая сцена девиза ----------
+           Высокая секция, внутри панель на весь экран, которая стоит на месте,
+           пока идёт прокрутка. Снимок наезжает, слово проявляется и уходит.
+           Всё — transform и opacity, считает видеокарта. */
+        .cry-stage {
+            height: 260vh;
+            position: relative;
+            view-timeline-name: --cry;
+            view-timeline-axis: block;
+        }
+        .cry-pin {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+        .cry-pin .shot {
+            position: absolute;
+            inset: 0;
+            background: url('/static/pages/img/hero-rider.webp') center 24% / cover no-repeat;
+            opacity: .32;
+            filter: grayscale(.4) contrast(1.06);
+            transform-origin: 50% 40%;
+            will-change: transform;
+        }
+        .cry-pin .veil {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(74% 88% at 50% 46%, rgba(7,7,10,.3) 0%, rgba(7,7,10,.9) 70%),
+                linear-gradient(180deg, #07070A 0%, transparent 18%, transparent 82%, #07070A 100%);
+        }
+        .cry-mid { position: relative; padding-inline: 20px; }
+
+        @supports (animation-timeline: view()) {
+            
+                html:not([data-a11y-motion="off"]) .cry-pin .shot {
+                    animation: cry-zoom linear both;
+                    animation-timeline: --cry;
+                    animation-range: contain 0% contain 100%;
+                }
+                html:not([data-a11y-motion="off"]) .cry-mid {
+                    animation: cry-mid linear both;
+                    animation-timeline: --cry;
+                    animation-range: contain 0% contain 100%;
+                }
+            
+        }
+        @keyframes cry-zoom {
+            from { transform: scale(1.22) translateY(2%); }
+            to   { transform: scale(1) translateY(-2%); }
+        }
+        @keyframes cry-mid {
+            0%   { opacity: 0; transform: translateY(30px) scale(.96); }
+            18%  { opacity: 1; transform: none; }
+            78%  { opacity: 1; transform: none; }
+            100% { opacity: 0; transform: translateY(-22px) scale(1.02); }
+        }
+        body.light .cry-pin .shot { opacity: .18; }
+        body.light .cry-pin .veil {
+            background:
+                radial-gradient(74% 88% at 50% 46%, rgba(250,248,242,.5) 0%, rgba(250,248,242,.94) 70%),
+                linear-gradient(180deg, var(--bg) 0%, transparent 18%, transparent 82%, var(--bg) 100%);
+        }
+        @media (max-width: 760px) { .cry-stage { height: 200vh; } }
+
+        /* ---------- Девиз: одно слово во весь экран ---------- */
+        .hm-cry {
+            position: relative;
+            overflow: hidden;
+            margin-top: clamp(56px, 9vw, 120px);
+            padding-block: clamp(70px, 13vw, 180px);
+            text-align: center;
+            isolation: isolate;
+        }
+        .hm-cry::before {
+            content: "";
+            position: absolute;
+            inset: -12% -4%;
+            z-index: -2;
+            background: url('/static/pages/img/hero-rider.webp') center 26% / cover no-repeat;
+            opacity: .3;
+            filter: grayscale(.4) contrast(1.05);
+        }
+        .hm-cry::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(70% 90% at 50% 50%, rgba(7,7,10,.35) 0%, rgba(7,7,10,.86) 68%),
+                linear-gradient(90deg, #07070A 0%, transparent 22%, transparent 78%, #07070A 100%);
+        }
+        .hm-cry-text .pre,
+        .hm-cry-text .post {
+            color: var(--gold);
+            font-size: clamp(.78rem, 1.4vw, .95rem);
+            letter-spacing: .22em;
+        }
+        .hm-cry-text .w {
+            display: block;
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(3rem, 13vw, 11rem);
+            line-height: .92;
+            letter-spacing: -.02em;
+            color: var(--text);
+            margin: .18em 0;
+            text-shadow: 0 0 62px rgba(0, 0, 0, .8);
+        }
+        .hm-cry-text .post { color: var(--muted); max-width: 46ch; margin: .8em auto 0; letter-spacing: .02em; line-height: 1.6; }
+        /* Буквы проступают одна за другой */
+        
+            html:not([data-a11y-motion="off"]) .hm-cry-text .w span {
+                display: inline-block;
+                opacity: 0;
+                translate: 0 .22em;
+                animation: cry-in 620ms var(--ease) forwards;
+            }
+        
+        @keyframes cry-in { to { opacity: 1; translate: 0 0; } }
+        body.light .hm-cry::before { opacity: .18; }
+        body.light .hm-cry::after {
+            background:
+                radial-gradient(70% 90% at 50% 50%, rgba(250,248,242,.55) 0%, rgba(250,248,242,.92) 68%),
+                linear-gradient(90deg, var(--bg) 0%, transparent 22%, transparent 78%, var(--bg) 100%);
+        }
+
         /* ---------- Движение сцены (решение Codex) ---------- */
         .tas-slab {
             --mx: 0; --my: 0;
@@ -1273,14 +1506,14 @@
 
         /* задний слой уходит вверх при прокрутке — без JS */
         @supports (animation-timeline: view()) {
-            @media (prefers-reduced-motion: no-preference) {
+            
                 .tas-slab {
                     animation: sl-up linear both;
                     animation-timeline: view();
                     animation-range: exit 0% exit 100%;
                 }
                 @keyframes sl-up { to { transform: translate3d(0, -24px, 0); } }
-            }
+            
         }
         @media (hover: none) { .sl-marks, .sl-links { transform: none; } }
 
@@ -1380,20 +1613,30 @@
         @keyframes blink { 50% { opacity: 0; } }
 
         /* ---------- Ряд иконок как в макете ---------- */
+        /* Разделы: тихий указатель, а не восемь одинаковых карточек.
+           Выбор страницы делают крупные блоки выше, здесь — просто список. */
         .features {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 26px;
-            padding: 40px 0 10px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 40px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 2px;
+            padding: clamp(44px, 7vw, 96px) 0 0;
+            margin-bottom: clamp(32px, 5vw, 64px);
+            border-top: 1px solid var(--border);
         }
         .feature {
             display: flex;
-            gap: 16px;
-            align-items: flex-start;
+            gap: 12px;
+            align-items: center;
             text-decoration: none;
+            padding: 16px 4px;
+            min-height: 44px;
+            border-bottom: 1px solid var(--border);
         }
+        .feature p { display: none; }
+        .feature h3 { font-size: 1rem; font-weight: normal; margin: 0; }
+        .feature:hover h3, .feature:focus-visible h3 { color: var(--gold-bright); }
+        .feature .ic { width: 22px; height: 22px; flex: none; }
+        .feature .ic svg { width: 22px; height: 22px; }
         .feature .ic {
             width: 58px;
             height: 58px;
@@ -1428,22 +1671,32 @@
 
         /* ---------- Статистика ---------- */
         .stats {
-            display: flex;
-            justify-content: center;
-            gap: 60px;
-            flex-wrap: wrap;
-            padding: 10px 20px 40px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 44px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(18px, 3vw, 48px);
+            padding-block: clamp(44px, 7vw, 96px);
+            margin-bottom: 0;
+            border-bottom: 0;
         }
-        .stat { text-align: center; }
+        .stat { text-align: left; }
         .stat .num {
-            font-size: 2.5em;
-            font-weight: bold;
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(3.2rem, 9vw, 7.5rem);
+            line-height: .92;
             color: var(--gold);
-            text-shadow: 0 0 22px rgba(212, 175, 55, 0.3);
+            letter-spacing: -.03em;
+            text-shadow: none;
         }
-        .stat .label { font-size: 0.9em; color: var(--muted); letter-spacing: 1px; }
+        .stat .label {
+            font-size: clamp(.85rem, 1.3vw, 1rem);
+            color: var(--muted);
+            letter-spacing: .02em;
+            max-width: 22ch;
+            margin-top: .6em;
+            line-height: 1.45;
+        }
+        @media (max-width: 620px) { .stats { grid-template-columns: 1fr; } }
 
         /* ---------- Миссия ---------- */
         .mission {
@@ -1519,6 +1772,26 @@
             text-transform: uppercase;
             margin-bottom: 8px;
         }
+        .tl-band { padding-block: clamp(44px, 7vw, 96px); }
+        .tl-band .tl-title {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(1.6rem, 4vw, 3rem);
+            color: var(--text);
+            letter-spacing: -.01em;
+            text-transform: none;
+            text-align: left;
+            margin-bottom: clamp(24px, 4vw, 48px);
+        }
+        .tl-band .tl-year {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(1.5rem, 3.6vw, 2.8rem);
+            color: var(--gold);
+            line-height: 1;
+            letter-spacing: -.02em;
+        }
+        .tl-band .tl-item { padding-bottom: clamp(26px, 4vw, 52px); }
         .timeline {
             position: relative;
             max-width: 720px;
@@ -1628,7 +1901,7 @@
     <main id="main" tabindex="-1">
         <span class="qx-thread" aria-hidden="true"><i></i><b></b></span>
         
-    <section class="tas">
+    <section class="tas tas-depth">
       <div class="tas-word">
         <h1>Шанышқылы</h1>
         <p class="tas-lead">
@@ -1821,6 +2094,19 @@
     </section>
 
 
+
+    <section class="cry-stage bleed" id="cry">
+      <div class="cry-pin">
+        <div class="shot" aria-hidden="true"></div>
+        <div class="veil" aria-hidden="true"></div>
+        <div class="cry-mid hm-cry-text">
+        <div class="pre">РУДЫҢ ҰРАНЫ</div>
+        <strong class="w" data-letters>Айырылмас</strong>
+        <p class="post">Руды өз кітабында және фильмдерінде осы сөзбен атайды. «Айырылмас» — ерлік пен бірліктің ұраны.</p>
+        </div>
+      </div>
+    </section>
+
     
     <section class="hm-tree reveal">
         <div class="hm-cap">ЕСІМДЕР ЖІБІ</div>
@@ -1842,12 +2128,12 @@
     
 
     
-    <section class="hm-arch reveal">
+    <section class="hm-arch bleed bleed--lift reveal">
         <div class="hm-cap">РУ МҰРАҒАТЫ</div>
         <div class="hm-grid">
             
             <a class="hm-it hm-face" href="/tulgalar/">
-                <img src="/media/tulgalar/ChatGPT_Image_1_%D0%B8%D1%8E%D0%BB._2026_%D0%B3._19_45_36.png" alt="Бердіқожа батыр" loading="lazy">
+                <span class="shutter"><img src="/media/tulgalar/ChatGPT_Image_1_%D0%B8%D1%8E%D0%BB._2026_%D0%B3._19_45_36.png" alt="Бердіқожа батыр" loading="lazy"></span>
                 <span class="ov">
                     <span class="hm-t">Бердіқожа батыр</span>
                     <span class="hm-s">1708–1786</span>
@@ -1929,7 +2215,7 @@
         </a>
     </div>
 
-    <div class="stats reveal">
+    <div class="stats bleed bleed--dark reveal">
         <div class="stat"><div class="num" data-count="4">0</div><div class="label">негізгі тармақ</div></div>
         <div class="stat"><div class="num" data-count="68">0</div><div class="label">шежіредегі аталық</div></div>
         <div class="stat"><div class="num">XVII</div><div class="label">алғашқы деректер ғасыры</div></div>
@@ -1944,6 +2230,7 @@
 
     
 
+    <div class="tl-band">
     <div class="tl-title reveal">Тарих лентасы</div>
     <div class="ornament reveal">❖</div>
     <div class="timeline">
@@ -1975,6 +2262,7 @@
         <div class="tl-item reveal">
             <div class="tl-year">2026</div>
             <div class="tl-head">Ру сайтының ашылуы</div>
+    </div>
             <div class="tl-body">Рудың шежіресі, тарихы мен мұрасы енді төрт тілде онлайн қолжетімді.</div>
         </div>
     </div>
@@ -2443,6 +2731,20 @@
     </script>
     
 <script>
+    // Девиз проступает по буквам, когда полоса входит в экран
+    (function () {
+        var w = document.querySelector('.hm-cry-text .w[data-letters]');
+        if (!w) { return; }
+        var буквы = w.textContent.trim().split('');
+        w.textContent = '';
+        буквы.forEach(function (б, i) {
+            var sp = document.createElement('span');
+            sp.textContent = б;
+            sp.style.animationDelay = (i * 55) + 'ms';
+            w.appendChild(sp);
+        });
+    })();
+
 /* Знаки идут за курсором — не больше 8 px, связи 4 px (решение Codex). */
 (function () {
     var сцена = document.querySelector('.tas-slab');
@@ -2498,5 +2800,21 @@
         });
     </script>
 
+
+<script>
+// Решаем один раз, спокоен ли сайт: системная настройка плюс выключатель панели.
+(function () {
+    var h = document.documentElement;
+    function решить() {
+        var режим = h.getAttribute('data-a11y-motion');
+        var система = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var тихо = режим === 'off' || (система && режим !== 'on');
+        h.classList.toggle('qx-still', тихо);
+    }
+    решить();
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', решить);
+    new MutationObserver(решить).observe(h, { attributes: true, attributeFilter: ['data-a11y-motion'] });
+})();
+</script>
 </body>
 </html>
