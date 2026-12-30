@@ -115,9 +115,9 @@
         header.scrolled { box-shadow: 0 6px 24px var(--shadow); }
         nav {
             position: relative;
-            max-width: 1280px;
+            max-width: var(--col);
             margin: 0 auto;
-            padding: 0 16px;
+            padding: 0 clamp(16px, 2vw, 32px);
             display: flex;
             align-items: center;
             flex-wrap: wrap;
@@ -467,11 +467,15 @@
 
         body { overflow-x: clip; }
 
+        /* Ширина содержимого: занимает экран, но строку не растягивает
+           до нечитаемой. На 1920 — 1660, на ноутбуке — почти всё окно. */
+        :root { --col: min(1660px, 94vw); --sbw: 0px; }
+
         main {
             position: relative;
-            max-width: 1180px;
+            max-width: var(--col);
             margin: 0 auto;
-            padding: 40px 20px;
+            padding: 40px clamp(16px, 2vw, 32px);
             min-height: 60vh;
             animation: pageIn 0.6s ease;
         }
@@ -735,9 +739,9 @@
         /* Полоса во всю ширину экрана: ломает однообразие колонки */
         .bleed {
             position: relative;
-            width: 100vw;
-            margin-inline: calc(50% - 50vw);
-            padding-inline: max(24px, calc(50vw - 590px));
+            width: calc(100vw - var(--sbw));
+            margin-inline: calc(50% - 50vw + var(--sbw) / 2);
+            padding-inline: max(16px, calc((100vw - var(--col)) / 2 + clamp(16px, 2vw, 32px)));
         }
         .bleed--dark { background: #07070A; }
         .bleed--lift { background: var(--surface); }
@@ -2439,6 +2443,17 @@
 </script>
 
 
+<script>
+// Ширина полосы прокрутки: 100vw её считает, а экран — нет.
+(function () {
+    function мерить() {
+        var w = window.innerWidth - document.documentElement.clientWidth;
+        document.documentElement.style.setProperty('--sbw', (w > 0 ? w : 0) + 'px');
+    }
+    мерить();
+    window.addEventListener('resize', мерить);
+})();
+</script>
 <script>
 // Решаем один раз, спокоен ли сайт: системная настройка плюс выключатель панели.
 (function () {
