@@ -7,41 +7,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Family tree — Шанышқылы</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+          href="/static/pages/fonts/bitter-800-cyrillic-ext.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+          href="/static/pages/fonts/noto-sans-400-cyrillic-ext.woff2">
+    <link rel="stylesheet" href="/static/pages/css/fonts.css">
     <style>
         :root {
-            --bg: #0f2b20;
-            --surface: #0b2118;
-            --card: #133828;
-            --border: #275540;
-            --gold: #d4af37;
-            --gold-bright: #f0d98c;
-            --gold-dim: #8f7a3a;
-            --text: #f5f1e6;
-            --muted: #9fb5a4;
-            --shadow: rgba(0, 0, 0, 0.5);
+            /* Мир «Тасқа жазылған»: пустынный загар на камне.
+               Контраст посчитан; цифры — отношение к --bg. */
+            --bg: #16120E;          /* камень                            */
+            --surface: #211B15;     /* плита потемнее                    */
+            --card: #2A241E;        /* поверхность                       */
+            --border: #3B3229;      /* скол: только декор, 1.49          */
+            --line: #A2957F;        /* функциональная граница, 6.34      */
+            --gold: #C8803A;        /* охра — нить рода, 5.86            */
+            --gold-bright: #E09A50;
+            --gold-dim: #8A5A2A;
+            --peck: #C9BCA6;        /* выбитые знаки, 9.96               */
+            --text: #EDE3CE;        /* 14.62                             */
+            --muted: #A2957F;       /* 6.34                              */
+            --shadow: rgba(0, 0, 0, 0.6);
+            --ink: #16120E;         /* текст на охряной кнопке, 5.86     */
+            --beat: 1600ms;         /* общий такт: всё движение от него  */
         }
         body.light {
-            --bg: #f5f1e6;
-            --surface: #ece4d0;
-            --card: #ffffff;
-            --border: #ddd0aa;
-            --gold: #a8862b;
-            --gold-bright: #8a6d1f;
-            --gold-dim: #c0a75e;
-            --text: #2b2416;
-            --muted: #6d624a;
-            --shadow: rgba(90, 70, 20, 0.18);
+            /* Светлая плита для чтения; цифры — отношение к --bg. */
+            --bg: #F5F2E9;
+            --surface: #FFFFFF;
+            --card: #FFFFFF;
+            --border: #D9D3C4;
+            --line: #4D5E5B;        /* 6.12                              */
+            --gold: #8A4A14;        /* 6.11                              */
+            --gold-bright: #6E3A0F;
+            --gold-dim: #B08A5E;
+            --peck: #4D5E5B;
+            --text: #1D2929;        /* 13.39                             */
+            --muted: #4D5E5B;       /* 6.12                              */
+            --shadow: rgba(60, 45, 20, 0.16);
+            --ink: #FFFFFF;         /* белый на #8A4A14, 6.84            */
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body {
-            font-family: Georgia, 'Times New Roman', serif;
+            font-family: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
             background: var(--bg);
             color: var(--text);
             line-height: 1.7;
             overflow-x: hidden;
             transition: background 0.4s, color 0.4s;
         }
+        /* Камень: земля всех экранов. На светлой плите убирается. */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(120% 90% at 18% 6%, #3A3129 0%, #221C16 42%, #14100C 100%),
+                repeating-linear-gradient(103deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px),
+                repeating-linear-gradient(17deg, rgba(0,0,0,.22) 0 3px, transparent 3px 11px);
+        }
+        body.light::before { background: var(--bg); }
+        h1, h2, h3, .display {
+            font-family: 'Bitter', Georgia, serif;
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.015em;
+        }
+        h1 { font-size: clamp(2.2rem, 7vw, 5.5rem); }
+        h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
+        h3 { font-size: 1.25rem; font-weight: 600; }
+        /* Поверхности браузера — из палитры, а не по умолчанию. */
+        ::selection { background: var(--gold); color: var(--ink); }
+        html { scrollbar-color: var(--gold-dim) var(--surface); }
+        :focus-visible { outline-offset: 3px; }
         ::selection { background: var(--gold); color: var(--bg); }
 
         /* ---------- Прогресс чтения ---------- */
@@ -113,7 +154,7 @@
             padding: 20px 8px;
             font-size: 0.74em;
             letter-spacing: 1.2px;
-            text-transform: uppercase;
+            text-transform: none;
             position: relative;
             transition: color 0.25s;
         }
@@ -140,7 +181,7 @@
             text-decoration: none;
             font-size: 0.74em;
             letter-spacing: 1.2px;
-            text-transform: uppercase;
+            text-transform: none;
             font-weight: bold;
             transition: transform 0.25s, box-shadow 0.25s;
             animation: pulse 2.6s ease-in-out infinite;
@@ -169,7 +210,7 @@
             text-decoration: none;
             font-size: 0.74em;
             letter-spacing: 1.2px;
-            text-transform: uppercase;
+            text-transform: none;
             transition: background 0.25s, color 0.25s, box-shadow 0.25s;
             white-space: nowrap;
         }
@@ -193,7 +234,7 @@
             text-decoration: none;
             font-size: 0.72em;
             letter-spacing: 1px;
-            text-transform: uppercase;
+            text-transform: none;
             border-bottom: 1px dashed var(--muted);
             transition: color 0.2s, border-color 0.2s;
         }
@@ -224,7 +265,7 @@
             color: var(--gold);
             font-family: inherit;
             font-size: 0.8em;
-            letter-spacing: 2px;
+            letter-spacing: .01em;
             padding: 7px 14px;
             border-radius: 999px;
             cursor: pointer;
@@ -259,7 +300,7 @@
             color: var(--text);
             text-decoration: none;
             font-size: 0.85em;
-            letter-spacing: 2px;
+            letter-spacing: .01em;
             text-align: center;
             transition: background 0.2s, color 0.2s;
         }
@@ -307,7 +348,7 @@
             text-decoration: none;
             font-size: 0.78em;
             letter-spacing: 1.5px;
-            text-transform: uppercase;
+            text-transform: none;
             border-bottom: 1px solid var(--border);
             transition: background 0.2s, color 0.2s;
         }
@@ -770,40 +811,127 @@
     </script>
     
     <style>
-        ul.tree, ul.tree ul {
-            list-style: none;
-            padding-left: 26px;
-            border-left: 1px solid var(--border);
+        /* ---------- Шежіре: журнал имён, высеченных по порядку ---------- */
+        .sh-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 18px;
+            align-items: flex-end;
+            margin: 26px 0 10px;
         }
-        ul.tree { border-left: none; padding-left: 0; }
-        ul.tree li { margin: 6px 0; }
+        .sh-field label {
+            display: block;
+            font-size: .88rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .sh-field { position: relative; }
+        .sh-field input {
+            min-height: 44px;
+            width: min(320px, 72vw);
+            padding: 0 40px 0 14px;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font: inherit;
+        }
+        .sh-field input::placeholder { color: var(--muted); }
+        .sh-clear {
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            width: 36px;
+            height: 36px;
+            background: none;
+            border: 0;
+            color: var(--muted);
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .sh-clear:hover { color: var(--text); }
+        .sh-count { color: var(--muted); font-size: .92rem; padding-bottom: 12px; }
+
+        /* Путь от предка — текстом, его можно переслать */
+        .sh-path {
+            margin: 4px 0 18px;
+            padding: 14px 16px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            line-height: 1.8;
+        }
+        .sh-path[hidden] { display: none; }
+        .sh-path a {
+            color: var(--text);
+            text-decoration: none;
+            border-bottom: 1px solid var(--line);
+        }
+        .sh-path a:hover, .sh-path a:focus-visible { border-bottom-color: var(--gold); }
+        .sh-path b { color: var(--gold-bright); border: 0; }
+        .sh-path .sep { color: var(--muted); padding: 0 6px; }
+
+        ul.tree, ul.tree ul { list-style: none; padding-left: 24px; }
+        ul.tree ul { border-left: 1px solid var(--border); }
+        ul.tree { padding-left: 0; }
+        ul.tree li { margin: 2px 0; }
+        ul.tree li[hidden] { display: none; }
+
         details > summary {
             cursor: pointer;
-            font-weight: bold;
-            padding: 6px 10px;
-            border-radius: 8px;
-            color: var(--gold-bright);
-            transition: background 0.2s;
+            padding: 4px 8px;
             list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
+        details > summary::-webkit-details-marker { display: none; }
         details > summary::before {
-            content: '▸';
-            display: inline-block;
-            margin-right: 8px;
-            color: var(--gold-dim);
-            transition: transform 0.25s;
+            content: '';
+            flex: none;
+            width: 9px;
+            height: 9px;
+            border-right: 2px solid var(--muted);
+            border-bottom: 2px solid var(--muted);
+            transform: rotate(-45deg);
+            transition: transform var(--beat) cubic-bezier(.16,1,.3,1);
         }
-        details[open] > summary::before { transform: rotate(90deg); }
-        details > summary:hover { background: var(--card); }
-        .leaf {
-            padding: 6px 10px;
-            color: var(--muted);
+        details[open] > summary::before { transform: rotate(45deg); }
+        .leaf { padding: 4px 8px 4px 25px; }
+
+        a.nm {
+            color: var(--text);
+            text-decoration: none;
+            padding: 3px 2px;
+            border-bottom: 1px solid transparent;
         }
-        .leaf::before {
-            content: '·';
-            margin-right: 10px;
-            color: var(--gold-dim);
+        .leaf a.nm { color: var(--muted); }
+        a.nm:hover, a.nm:focus-visible { border-bottom-color: var(--gold); }
+
+        /* Выбрано и предки выбранного: глубже выбито, толще линия, подпись словом */
+        li.on > details > summary > a.nm,
+        li.on > .leaf > a.nm {
+            color: var(--gold-bright);
+            font-weight: 600;
         }
+        li.on > details > ul { border-left-color: var(--gold); border-left-width: 2px; }
+        li.here > details > summary > a.nm::after,
+        li.here > .leaf > a.nm::after {
+            content: 'selected';
+            margin-left: 10px;
+            font-size: .72rem;
+            font-weight: 400;
+            letter-spacing: .02em;
+            color: var(--ink);
+            background: var(--gold);
+            padding: 2px 8px;
+            border-radius: 999px;
+            vertical-align: 2px;
+        }
+        li.hit > details > summary > a.nm,
+        li.hit > .leaf > a.nm { color: var(--gold-bright); }
     </style>
 
 </head>
@@ -871,472 +999,557 @@
     <main id="main" tabindex="-1">
         
     <h1>Family tree</h1>
-    <div class="ornament">❖</div>
 
-    <ul class="tree">
+    <p class="sh-lead">
+        Tap a name and the path from Yernazar lights up. The link to a person can be shared.
         
-            <li>
+    </p>
+
+    <div class="sh-tools" id="shTools" hidden>
+        <div class="sh-field">
+            <label for="shFind">Find a name</label>
+            <input id="shFind" type="search" autocomplete="off"
+                   placeholder="e.g. Yernazar">
+            <button type="button" class="sh-clear" id="shClear"
+                    aria-label="Clear">×</button>
+        </div>
+        <p class="sh-count" id="shCount" aria-live="polite"></p>
+    </div>
+
+    <p class="sh-path" id="shPath" hidden></p>
+
+    <ul class="tree" id="shTree">
+        
+            <li id="p1" data-name="Шанышқылы (Ерназар)">
     
         <details open>
-            <summary>Шанышқылы (Ерназар)</summary>
+            <summary><a class="nm" href="#p1">Шанышқылы (Ерназар)</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p2" data-name="Балық">
     
         <details open>
-            <summary>Балық</summary>
+            <summary><a class="nm" href="#p2">Балық</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p18" data-name="Ақкөтей">
     
         <details open>
-            <summary>Ақкөтей</summary>
+            <summary><a class="nm" href="#p18">Ақкөтей</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p19" data-name="Жоғарғы Ақкөтейлер">
     
         <details open>
-            <summary>Жоғарғы Ақкөтейлер</summary>
+            <summary><a class="nm" href="#p19">Жоғарғы Ақкөтейлер</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p20" data-name="Базаржапыр тобы">
     
-        <div class="leaf">Базаржапыр тобы</div>
+        <div class="leaf"><a class="nm" href="#p20">Базаржапыр тобы</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p21" data-name="Бестентек тобы">
     
-        <div class="leaf">Бестентек тобы</div>
+        <div class="leaf"><a class="nm" href="#p21">Бестентек тобы</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p23" data-name="Жалал төбе тобы">
     
-        <div class="leaf">Жалал төбе тобы</div>
+        <div class="leaf"><a class="nm" href="#p23">Жалал төбе тобы</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p22" data-name="Тас (Қаражол) тобы">
     
-        <div class="leaf">Тас (Қаражол) тобы</div>
+        <div class="leaf"><a class="nm" href="#p22">Тас (Қаражол) тобы</a></div>
     
 </li>
+
                 
             </ul>
         </details>
     
 </li>
+
                 
-                    <li>
+                    <li id="p24" data-name="Ортаңғы Ақкөтейлер">
     
-        <div class="leaf">Ортаңғы Ақкөтейлер</div>
+        <div class="leaf"><a class="nm" href="#p24">Ортаңғы Ақкөтейлер</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p25" data-name="Төменгі Ақкөтейлер">
     
         <details open>
-            <summary>Төменгі Ақкөтейлер</summary>
+            <summary><a class="nm" href="#p25">Төменгі Ақкөтейлер</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p26" data-name="Қаракөк">
     
         <details open>
-            <summary>Қаракөк</summary>
+            <summary><a class="nm" href="#p26">Қаракөк</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p27" data-name="Дали">
     
-        <div class="leaf">Дали</div>
+        <div class="leaf"><a class="nm" href="#p27">Дали</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p29" data-name="Жаманқара">
     
-        <div class="leaf">Жаманқара</div>
+        <div class="leaf"><a class="nm" href="#p29">Жаманқара</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p28" data-name="Күмісқұйысқан">
     
-        <div class="leaf">Күмісқұйысқан</div>
-    
-</li>
-                
-            </ul>
-        </details>
+        <div class="leaf"><a class="nm" href="#p28">Күмісқұйысқан</a></div>
     
 </li>
+
                 
             </ul>
         </details>
     
 </li>
+
                 
             </ul>
         </details>
     
 </li>
-                
-                    <li>
-    
-        <div class="leaf">Балта</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Жабы</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Жабытай</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Жаңбыршы</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Жүнсіз</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Мамыт</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Маңғыт</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Сұрым</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Тұрқыс (Түргіс)</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Шыбынтай</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Қарақалпақ</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Қатаған</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Қият</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Қырсадақ (Қырықсадақ)</div>
-    
-</li>
-                
-                    <li>
-    
-        <div class="leaf">Құлшығаш</div>
-    
-</li>
+
                 
             </ul>
         </details>
     
 </li>
+
                 
-                    <li>
+                    <li id="p3" data-name="Балта">
+    
+        <div class="leaf"><a class="nm" href="#p3">Балта</a></div>
+    
+</li>
+
+                
+                    <li id="p5" data-name="Жабы">
+    
+        <div class="leaf"><a class="nm" href="#p5">Жабы</a></div>
+    
+</li>
+
+                
+                    <li id="p6" data-name="Жабытай">
+    
+        <div class="leaf"><a class="nm" href="#p6">Жабытай</a></div>
+    
+</li>
+
+                
+                    <li id="p16" data-name="Жаңбыршы">
+    
+        <div class="leaf"><a class="nm" href="#p16">Жаңбыршы</a></div>
+    
+</li>
+
+                
+                    <li id="p7" data-name="Жүнсіз">
+    
+        <div class="leaf"><a class="nm" href="#p7">Жүнсіз</a></div>
+    
+</li>
+
+                
+                    <li id="p15" data-name="Мамыт">
+    
+        <div class="leaf"><a class="nm" href="#p15">Мамыт</a></div>
+    
+</li>
+
+                
+                    <li id="p14" data-name="Маңғыт">
+    
+        <div class="leaf"><a class="nm" href="#p14">Маңғыт</a></div>
+    
+</li>
+
+                
+                    <li id="p10" data-name="Сұрым">
+    
+        <div class="leaf"><a class="nm" href="#p10">Сұрым</a></div>
+    
+</li>
+
+                
+                    <li id="p8" data-name="Тұрқыс (Түргіс)">
+    
+        <div class="leaf"><a class="nm" href="#p8">Тұрқыс (Түргіс)</a></div>
+    
+</li>
+
+                
+                    <li id="p4" data-name="Шыбынтай">
+    
+        <div class="leaf"><a class="nm" href="#p4">Шыбынтай</a></div>
+    
+</li>
+
+                
+                    <li id="p13" data-name="Қарақалпақ">
+    
+        <div class="leaf"><a class="nm" href="#p13">Қарақалпақ</a></div>
+    
+</li>
+
+                
+                    <li id="p12" data-name="Қатаған">
+    
+        <div class="leaf"><a class="nm" href="#p12">Қатаған</a></div>
+    
+</li>
+
+                
+                    <li id="p11" data-name="Қият">
+    
+        <div class="leaf"><a class="nm" href="#p11">Қият</a></div>
+    
+</li>
+
+                
+                    <li id="p9" data-name="Қырсадақ (Қырықсадақ)">
+    
+        <div class="leaf"><a class="nm" href="#p9">Қырсадақ (Қырықсадақ)</a></div>
+    
+</li>
+
+                
+                    <li id="p17" data-name="Құлшығаш">
+    
+        <div class="leaf"><a class="nm" href="#p17">Құлшығаш</a></div>
+    
+</li>
+
+                
+            </ul>
+        </details>
+    
+</li>
+
+                
+                    <li id="p64" data-name="Дархан мен Салар">
     
         <details open>
-            <summary>Дархан мен Салар</summary>
+            <summary><a class="nm" href="#p64">Дархан мен Салар</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p66" data-name="Еңкес">
     
-        <div class="leaf">Еңкес</div>
+        <div class="leaf"><a class="nm" href="#p66">Еңкес</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p65" data-name="Оршақ">
     
-        <div class="leaf">Оршақ</div>
+        <div class="leaf"><a class="nm" href="#p65">Оршақ</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p68" data-name="Шошым">
     
-        <div class="leaf">Шошым</div>
+        <div class="leaf"><a class="nm" href="#p68">Шошым</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p67" data-name="Құлтума">
     
-        <div class="leaf">Құлтума</div>
+        <div class="leaf"><a class="nm" href="#p67">Құлтума</a></div>
     
 </li>
+
                 
             </ul>
         </details>
     
 </li>
+
                 
-                    <li>
+                    <li id="p30" data-name="Күрпік (Бектау)">
     
         <details open>
-            <summary>Күрпік (Бектау)</summary>
+            <summary><a class="nm" href="#p30">Күрпік (Бектау)</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p35" data-name="Араншы">
     
-        <div class="leaf">Араншы</div>
+        <div class="leaf"><a class="nm" href="#p35">Араншы</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p36" data-name="Ағанай">
     
-        <div class="leaf">Ағанай</div>
+        <div class="leaf"><a class="nm" href="#p36">Ағанай</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p40" data-name="Бесұл (Бесауыл)">
     
-        <div class="leaf">Бесұл (Бесауыл)</div>
+        <div class="leaf"><a class="nm" href="#p40">Бесұл (Бесауыл)</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p31" data-name="Боқа">
     
-        <div class="leaf">Боқа</div>
+        <div class="leaf"><a class="nm" href="#p31">Боқа</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p38" data-name="Жолық">
     
-        <div class="leaf">Жолық</div>
+        <div class="leaf"><a class="nm" href="#p38">Жолық</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p39" data-name="Көрік (Байғұтты)">
     
-        <div class="leaf">Көрік (Байғұтты)</div>
+        <div class="leaf"><a class="nm" href="#p39">Көрік (Байғұтты)</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p32" data-name="Тастоғызақ">
     
-        <div class="leaf">Тастоғызақ</div>
+        <div class="leaf"><a class="nm" href="#p32">Тастоғызақ</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p34" data-name="Тоғызақ">
     
-        <div class="leaf">Тоғызақ</div>
+        <div class="leaf"><a class="nm" href="#p34">Тоғызақ</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p33" data-name="Қаратоғызақ">
     
-        <div class="leaf">Қаратоғызақ</div>
+        <div class="leaf"><a class="nm" href="#p33">Қаратоғызақ</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p37" data-name="Әжіке">
     
-        <div class="leaf">Әжіке</div>
+        <div class="leaf"><a class="nm" href="#p37">Әжіке</a></div>
     
 </li>
+
                 
             </ul>
         </details>
     
 </li>
+
                 
-                    <li>
+                    <li id="p41" data-name="Саңырау">
     
         <details open>
-            <summary>Саңырау</summary>
+            <summary><a class="nm" href="#p41">Саңырау</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p42" data-name="Бердіс">
     
         <details open>
-            <summary>Бердіс</summary>
+            <summary><a class="nm" href="#p42">Бердіс</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p49" data-name="Бессоқыр">
     
-        <div class="leaf">Бессоқыр</div>
+        <div class="leaf"><a class="nm" href="#p49">Бессоқыр</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p48" data-name="Жарылқас">
     
-        <div class="leaf">Жарылқас</div>
+        <div class="leaf"><a class="nm" href="#p48">Жарылқас</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p53" data-name="Жауқашты">
     
-        <div class="leaf">Жауқашты</div>
+        <div class="leaf"><a class="nm" href="#p53">Жауқашты</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p54" data-name="Жұдырық">
     
-        <div class="leaf">Жұдырық</div>
+        <div class="leaf"><a class="nm" href="#p54">Жұдырық</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p43" data-name="Көкмойын">
     
-        <div class="leaf">Көкмойын</div>
+        <div class="leaf"><a class="nm" href="#p43">Көкмойын</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p44" data-name="Сасбақа">
     
-        <div class="leaf">Сасбақа</div>
+        <div class="leaf"><a class="nm" href="#p44">Сасбақа</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p50" data-name="Сәрке">
     
-        <div class="leaf">Сәрке</div>
+        <div class="leaf"><a class="nm" href="#p50">Сәрке</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p52" data-name="Тоқымбай">
     
-        <div class="leaf">Тоқымбай</div>
+        <div class="leaf"><a class="nm" href="#p52">Тоқымбай</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p46" data-name="Шалпа">
     
-        <div class="leaf">Шалпа</div>
+        <div class="leaf"><a class="nm" href="#p46">Шалпа</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p51" data-name="Қаратұқым">
     
-        <div class="leaf">Қаратұқым</div>
+        <div class="leaf"><a class="nm" href="#p51">Қаратұқым</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p47" data-name="Қоңырбөрік">
     
-        <div class="leaf">Қоңырбөрік</div>
+        <div class="leaf"><a class="nm" href="#p47">Қоңырбөрік</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p45" data-name="Қызылмойын">
     
-        <div class="leaf">Қызылмойын</div>
+        <div class="leaf"><a class="nm" href="#p45">Қызылмойын</a></div>
     
 </li>
+
                 
             </ul>
         </details>
     
 </li>
+
                 
-                    <li>
+                    <li id="p55" data-name="Дербіс">
     
         <details open>
-            <summary>Дербіс</summary>
+            <summary><a class="nm" href="#p55">Дербіс</a></summary>
             <ul>
                 
-                    <li>
+                    <li id="p56" data-name="Бесбай">
     
-        <div class="leaf">Бесбай</div>
+        <div class="leaf"><a class="nm" href="#p56">Бесбай</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p60" data-name="Бесқасқа">
     
-        <div class="leaf">Бесқасқа</div>
+        <div class="leaf"><a class="nm" href="#p60">Бесқасқа</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p61" data-name="Елукер">
     
-        <div class="leaf">Елукер</div>
+        <div class="leaf"><a class="nm" href="#p61">Елукер</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p57" data-name="Жапатеке">
     
-        <div class="leaf">Жапатеке</div>
+        <div class="leaf"><a class="nm" href="#p57">Жапатеке</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p63" data-name="Жаулы">
     
-        <div class="leaf">Жаулы</div>
+        <div class="leaf"><a class="nm" href="#p63">Жаулы</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p59" data-name="Көнексары">
     
-        <div class="leaf">Көнексары</div>
+        <div class="leaf"><a class="nm" href="#p59">Көнексары</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p62" data-name="Қамалаш (Қаламыш)">
     
-        <div class="leaf">Қамалаш (Қаламыш)</div>
+        <div class="leaf"><a class="nm" href="#p62">Қамалаш (Қаламыш)</a></div>
     
 </li>
+
                 
-                    <li>
+                    <li id="p58" data-name="Қорсай">
     
-        <div class="leaf">Қорсай</div>
-    
-</li>
-                
-            </ul>
-        </details>
+        <div class="leaf"><a class="nm" href="#p58">Қорсай</a></div>
     
 </li>
-                
-            </ul>
-        </details>
-    
-</li>
+
                 
             </ul>
         </details>
     
 </li>
+
+                
+            </ul>
+        </details>
+    
+</li>
+
+                
+            </ul>
+        </details>
+    
+</li>
+
         
     </ul>
 
@@ -1704,5 +1917,127 @@
     
     </script>
     
+<script>
+(function () {
+    var tree = document.getElementById('shTree');
+    if (!tree) { return; }
+    var tools = document.getElementById('shTools');
+    var find = document.getElementById('shFind');
+    var clear = document.getElementById('shClear');
+    var count = document.getElementById('shCount');
+    var path = document.getElementById('shPath');
+    var СЛОВА = {
+        ru: {нет: 'Имя не найдено. Проверьте написание.', всего: 'Совпадений: ', путь: 'Путь от предка'},
+        en: {нет: 'No such name. Check the spelling.', всего: 'Matches: ', путь: 'Path from the ancestor'},
+        uz: {нет: 'Ism topilmadi. Yozilishini tekshiring.', всего: 'Mosliklar: ', путь: 'Ajdoddan yoʻl'},
+        kk: {нет: 'Есім табылмады. Жазылуын тексеріңіз.', всего: 'Сәйкестік: ', путь: 'Атадан тараған жол'}
+    };
+    var т = СЛОВА[document.documentElement.lang] || СЛОВА.kk;
+
+    tools.hidden = false;           // поиск нужен только там, где работает JS
+
+    function ключ(s) {
+        return (s || '').toLowerCase().replace(/[ʻ'’`]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    /* ---- путь от корня до выбранного ---- */
+    function выбрать(li, вести) {
+        tree.querySelectorAll('li.on, li.here').forEach(function (el) {
+            el.classList.remove('on', 'here');
+        });
+        path.hidden = true;
+        if (!li) { return; }
+        var цепь = [], узел = li;
+        while (узел && узел !== tree) {
+            if (узел.tagName === 'LI') {
+                узел.classList.add('on');
+                цепь.unshift(узел);
+                var d = узел.querySelector(':scope > details');
+                if (d) { d.open = true; }
+            }
+            узел = узел.parentElement;
+        }
+        li.classList.add('here');
+
+        path.innerHTML = '';
+        var подпись = document.createElement('span');
+        подпись.className = 'sep';
+        подпись.textContent = т.путь + ': ';
+        path.appendChild(подпись);
+        цепь.forEach(function (el, i) {
+            if (i) {
+                var s = document.createElement('span');
+                s.className = 'sep';
+                s.textContent = '→';
+                path.appendChild(s);
+            }
+            var a = document.createElement('a');
+            a.href = '#' + el.id;
+            a.textContent = el.dataset.name;
+            if (el === li) { a.innerHTML = '<b>' + el.dataset.name + '</b>'; }
+            path.appendChild(a);
+        });
+        path.hidden = false;
+        if (вести) {
+            li.scrollIntoView({block: 'center', behavior: 'smooth'});
+        }
+    }
+
+    tree.addEventListener('click', function (e) {
+        var a = e.target.closest('a.nm');
+        if (!a) { return; }
+        e.preventDefault();
+        var li = a.closest('li');
+        history.replaceState(null, '', '#' + li.id);
+        выбрать(li, false);
+    });
+
+    /* ---- поиск: прячем всё, кроме совпадений и их родни ---- */
+    function искать() {
+        var q = ключ(find.value);
+        var все = tree.querySelectorAll('li');
+        все.forEach(function (li) { li.hidden = false; li.classList.remove('hit'); });
+        if (!q) { count.textContent = ''; return; }
+        var n = 0;
+        все.forEach(function (li) {
+            if (ключ(li.dataset.name).indexOf(q) !== -1) {
+                li.classList.add('hit');
+                n++;
+            }
+        });
+        все.forEach(function (li) {
+            var свой = li.classList.contains('hit');
+            var внутри = li.querySelector('li.hit') !== null;
+            li.hidden = !(свой || внутри);
+            if (свой || внутри) {
+                var p = li.parentElement;
+                while (p && p !== tree) {
+                    if (p.tagName === 'LI') { p.hidden = false; }
+                    if (p.tagName === 'DETAILS') { p.open = true; }
+                    p = p.parentElement;
+                }
+            }
+        });
+        count.textContent = n ? т.всего + n : т.нет;
+    }
+
+    find.addEventListener('input', искать);
+    clear.addEventListener('click', function () {
+        find.value = '';
+        искать();
+        find.focus();
+    });
+
+    if (location.hash) {
+        var начальный = document.getElementById(location.hash.slice(1));
+        if (начальный && начальный.tagName === 'LI') { выбрать(начальный, true); }
+    }
+    window.addEventListener('hashchange', function () {
+        var li = document.getElementById(location.hash.slice(1));
+        if (li && li.tagName === 'LI') { выбрать(li, true); }
+    });
+})();
+</script>
+
 </body>
 </html>
